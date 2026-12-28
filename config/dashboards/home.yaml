@@ -338,16 +338,16 @@ views:
               navigation_path: /config/integrations/dashboard/add?domain=simplisafe
             grid_options: { columns: full }
           - <<: *connect
-            primary: Samsung (SmartThings)
+            primary: Samsung kitchen (LocalThings)
             secondary: >-
-              {{ 'Connected' if integration_entities('smartthings') | count > 0
-                 else 'Tap to sign in - oven, cooktop, fridge, microwave' }}
+              {{ 'Connected' if integration_entities('localthings') | count > 0
+                 else 'Tap, then enter the appliance IP - oven, cooktop, fridge, microwave' }}
             icon: mdi:fridge
             icon_color: >-
-              {{ 'green' if integration_entities('smartthings') | count > 0 else 'blue' }}
+              {{ 'green' if integration_entities('localthings') | count > 0 else 'blue' }}
             tap_action:
               action: navigate
-              navigation_path: /config/integrations/dashboard/add?domain=smartthings
+              navigation_path: /config/integrations/dashboard/add?domain=localthings
           - <<: *connect
             primary: Kasa plugs
             secondary: >-

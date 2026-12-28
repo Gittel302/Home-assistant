@@ -9,6 +9,7 @@ Your own copy of every outside piece your Home Assistant uses, with the security
 | `wyze_bridge/` | Home Assistant app: Wyze cameras, **built on your machine from the source in `wyze_bridge/src`** | IDisposable/docker-wyze-bridge `316bc8a`, go2rtc fork `d7c2f78` |
 | `zerotier/` | Home Assistant app: ZeroTier remote access, built from official ZeroTier source 1.16.2 | hassio-addons/addon-zerotier `b74d47f` |
 | `config/custom_components/dreo/` | Dreo purifier integration (installed directly, no HACS) | JeffSteinbok/hass-dreo `7c75198` (v1.15.0) |
+| `config/custom_components/localthings/` | Samsung oven, cooktop, microwave and fridge, **locally over your Wi-Fi** (no paid SmartThings plan, no Samsung cloud after setup) | mbillow/localthings `0338d07` (v0.44.0); protocol library smartthings-local v0.1.30, source in `vendor-src/` |
 | `config/www/gittel/` | Dashboard cards, built from `cards-src/` | Mushroom `5c73174`, Bubble Card `2c3b43d`, card-mod `1100531` (v4.2.1) |
 | `config/` | Your configuration, automations, dashboard and theme | — |
 | `cards-src/` | Source code of the three card packs, so they can be rebuilt and reviewed | see above |
@@ -25,6 +26,7 @@ Your own copy of every outside piece your Home Assistant uses, with the security
   - The community module store is disabled.
   - All 1,877 of Bubble Card's own tests pass with these changes.
 - **card-mod**: rebuilt from source, and the result is byte-for-byte identical to the file the author shipped.
+- **LocalThings**: reviewed. It only connects to your appliances on your network. At first setup it reads one public certificate from Samsung, and sends nothing. The library is pinned to exactly v0.1.30, which I checked is identical to its published source. The one relaxed TLS setting applies only to older (2018–2022) appliances on port 8888, as its docs say.
 - **No HACS needed.** Dreo and the cards are installed straight from this repo.
 
 ## Install
