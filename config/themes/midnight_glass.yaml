@@ -1,0 +1,81 @@
+# ============================================================
+#  Midnight Glass - dark, frosted-glass theme
+#  Needs card-mod (HACS) for the blur effect.
+#  Select it: Profile (bottom-left) > Theme > Midnight Glass
+# ============================================================
+Midnight Glass:
+  card-mod-theme: Midnight Glass
+
+  # Base
+  primary-color: "#7C9CFF"
+  accent-color: "#A78BFA"
+  primary-background-color: "#0A0E16"
+  secondary-background-color: "#111726"
+  lovelace-background: >-
+    radial-gradient(1200px 600px at 10% -10%, rgba(124,156,255,0.22), transparent 60%),
+    radial-gradient(900px 500px at 110% 10%, rgba(167,139,250,0.18), transparent 60%),
+    #0A0E16 fixed
+
+  # Text
+  primary-text-color: "#EEF2FA"
+  secondary-text-color: "#93A0B8"
+  disabled-text-color: "#5B667C"
+  text-primary-color: "#FFFFFF"
+
+  # Cards - frosted glass
+  ha-card-background: "rgba(255,255,255,0.055)"
+  card-background-color: "rgba(255,255,255,0.055)"
+  ha-card-border-radius: "22px"
+  ha-card-border-width: "1px"
+  ha-card-border-color: "rgba(255,255,255,0.08)"
+  ha-card-box-shadow: "0 8px 30px rgba(0,0,0,0.25)"
+
+  # Header / sidebar blend into the background
+  app-header-background-color: "#0A0E16"
+  app-header-text-color: "#EEF2FA"
+  sidebar-background-color: "#0A0E16"
+  sidebar-icon-color: "#93A0B8"
+  sidebar-selected-icon-color: "#7C9CFF"
+  divider-color: "rgba(255,255,255,0.06)"
+
+  # States
+  state-icon-color: "#93A0B8"
+  state-on-color: "#7C9CFF"
+  state-alarm_control_panel-armed_away-color: "#7C9CFF"
+  state-alarm_control_panel-armed_home-color: "#34D399"
+  state-alarm_control_panel-disarmed-color: "#93A0B8"
+  state-alarm_control_panel-triggered-color: "#F87171"
+  error-color: "#F87171"
+  warning-color: "#FBBF24"
+  success-color: "#34D399"
+  info-color: "#60A5FA"
+
+  # Mushroom
+  mush-spacing: "12px"
+  mush-card-primary-font-size: "15px"
+  mush-card-secondary-font-size: "12.5px"
+  mush-card-primary-font-weight: "600"
+  mush-icon-size: "42px"
+  mush-icon-border-radius: "14px"
+  mush-control-border-radius: "14px"
+  mush-chip-background: "rgba(255,255,255,0.07)"
+  mush-chip-border-radius: "999px"
+  mush-chip-height: "34px"
+
+  # Bubble Card bottom bar
+  bubble-main-background-color: "rgba(20,26,40,0.72)"
+  bubble-secondary-background-color: "rgba(255,255,255,0.06)"
+  bubble-accent-color: "#7C9CFF"
+  bubble-border-radius: "999px"
+
+  # Glass blur for every card (card-mod)
+  card-mod-card: |
+    ha-card {
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      transition: transform .15s ease;
+    }
+    ha-card:active { transform: scale(0.98); }
+  # Comfortable phone layout: safe-area padding at the bottom for the tab bar
+  card-mod-view: |
+    hui-sections-view { padding-bottom: calc(env(safe-area-inset-bottom) + 90px); }

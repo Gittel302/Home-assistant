@@ -1,0 +1,426 @@
+# ============================================================
+#  HOME dashboard - "Midnight Glass"
+#  Mobile-first: uses Home Assistant "sections" views, which reflow
+#  automatically:  iPhone = 1 column  |  iPad portrait = 2  |  iPad landscape = 3
+#
+#  Card packs (Mushroom, Bubble Card, card-mod) load from config/www/gittel
+#  Theme: themes/midnight_glass.yaml  (Profile > Theme > Midnight Glass)
+#  Placeholders marked  # CHANGE ME  -> real IDs from Settings > Entities
+# ============================================================
+title: Home
+
+views:
+  # ==========================================================
+  - title: Home
+    path: home
+    icon: mdi:home-variant
+    type: sections
+    max_columns: 3
+    sections:
+      # ---- Greeting + status chips ----
+      - type: grid
+        column_span: 3
+        cards:
+          - type: custom:mushroom-template-card
+            primary: >-
+              {% set h = now().hour %}
+              {{ 'Good morning' if h < 12 else 'Good afternoon' if h < 18 else 'Good evening' }}
+            secondary: >-
+              {{ now().strftime('%A, %B %-d') }} ·
+              Alarm {{ states('alarm_control_panel.simplisafe_home') | replace('_',' ') }}
+            icon: mdi:home-heart
+            icon_color: >-
+              {{ 'red' if is_state('alarm_control_panel.simplisafe_home','triggered')
+                 else 'green' if is_state('alarm_control_panel.simplisafe_home','disarmed')
+                 else 'blue' }}
+            fill_container: true
+            card_mod:
+              style: |
+                ha-card { background: none; border: none; }
+                ha-card .primary { font-size: 26px !important; font-weight: 700 !important; letter-spacing: -0.5px; }
+            grid_options: { columns: full }
+          - type: custom:mushroom-chips-card
+            alignment: start
+            chips:
+              - type: entity
+                entity: alarm_control_panel.simplisafe_home   # CHANGE ME
+                content_info: state
+              - type: template
+                icon: mdi:smoke-detector-variant
+                icon_color: >-
+                  {{ 'red' if is_state('binary_sensor.smoke_detector','on') else 'green' }}
+                content: >-
+                  {{ 'SMOKE!' if is_state('binary_sensor.smoke_detector','on') else 'Air safe' }}
+              - type: template
+                icon: mdi:door
+                content: >-
+                  {{ 'Fridge open' if is_state('binary_sensor.fridge_door','on') else 'Fridge closed' }}
+                icon_color: >-
+                  {{ 'orange' if is_state('binary_sensor.fridge_door','on') else 'grey' }}
+              - type: template
+                icon: mdi:link-variant-plus
+                content: Connect devices
+                tap_action: { action: navigate, navigation_path: /home-main/connect }
+              - type: entity
+                entity: vacuum.roborock   # CHANGE ME
+                icon: mdi:robot-vacuum
+            grid_options: { columns: full }
+
+      # ---- Security ----
+      - type: grid
+        cards:
+          - type: heading
+            heading: Security
+            icon: mdi:shield-home
+          - type: custom:mushroom-alarm-control-panel-card
+            entity: alarm_control_panel.simplisafe_home   # CHANGE ME
+            name: SimpliSafe
+            states: [armed_home, armed_away]
+            fill_container: true
+            grid_options: { columns: full }
+          - type: custom:mushroom-template-card
+            primary: Leaving
+            secondary: Arm + plugs off
+            icon: mdi:exit-run
+            icon_color: indigo
+            layout: vertical
+            tap_action: { action: perform-action, perform_action: script.leaving_home }
+            grid_options: { columns: 6 }
+          - type: custom:mushroom-template-card
+            primary: Home
+            secondary: Disarm
+            icon: mdi:home-import-outline
+            icon_color: green
+            layout: vertical
+            tap_action: { action: perform-action, perform_action: script.arriving_home }
+            grid_options: { columns: 6 }
+          - type: custom:mushroom-entity-card
+            entity: binary_sensor.doorbell   # CHANGE ME
+            name: Doorbell
+            icon: mdi:doorbell-video
+            grid_options: { columns: 6 }
+          - type: custom:mushroom-entity-card
+            entity: binary_sensor.water_sensor   # CHANGE ME
+            name: Water
+            icon: mdi:water-alert
+            grid_options: { columns: 6 }
+
+      # ---- Plugs ----
+      - type: grid
+        cards:
+          - type: heading
+            heading: Plugs
+            icon: mdi:power-plug
+          - type: custom:mushroom-entity-card
+            entity: switch.kasa_plug_1   # CHANGE ME
+            tap_action: { action: toggle }
+            layout: vertical
+            icon_color: amber
+            grid_options: { columns: 6 }
+          - type: custom:mushroom-entity-card
+            entity: switch.kasa_plug_2   # CHANGE ME
+            tap_action: { action: toggle }
+            layout: vertical
+            icon_color: amber
+            grid_options: { columns: 6 }
+
+      # ---- Air + Cleaning glance ----
+      - type: grid
+        cards:
+          - type: heading
+            heading: Comfort
+            icon: mdi:air-filter
+          - type: custom:mushroom-fan-card
+            entity: fan.dreo_purifier   # CHANGE ME
+            name: Purifier
+            icon_animation: true
+            show_percentage_control: true
+            collapsible_controls: true
+            grid_options: { columns: full }
+          - type: custom:mushroom-vacuum-card
+            entity: vacuum.roborock   # CHANGE ME
+            name: Roborock
+            icon_animation: true
+            commands: [start_pause, return_home, locate]
+            grid_options: { columns: full }
+
+      - &nav # bottom tab bar, reused on every view
+        type: grid
+        cards:
+          - type: custom:bubble-card
+            card_type: horizontal-buttons-stack
+            hide_gradient: false
+            1_name: Home
+            1_icon: mdi:home-variant
+            1_link: /home-main/home
+            2_name: Cameras
+            2_icon: mdi:cctv
+            2_link: /home-main/cameras
+            3_name: Kitchen
+            3_icon: mdi:stove
+            3_link: /home-main/kitchen
+            4_name: Clean
+            4_icon: mdi:robot-vacuum
+            4_link: /home-main/cleaning
+            5_name: Music
+            5_icon: mdi:music-note
+            5_link: /home-main/music
+            grid_options: { columns: full }
+
+  # ==========================================================
+  - title: Cameras
+    path: cameras
+    icon: mdi:cctv
+    type: sections
+    max_columns: 2          # iPhone 1 big feed per row, iPad 2x2 grid
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: Front
+          - &cam
+            type: picture-entity
+            entity: camera.wyze_cam_1   # CHANGE ME
+            camera_view: live
+            show_state: false
+            grid_options: { columns: full }
+            card_mod:
+              style: |
+                ha-card { overflow: hidden; border-radius: 22px; }
+                .footer { background: linear-gradient(transparent, rgba(0,0,0,.65)) !important; }
+          - <<: *cam
+            entity: camera.wyze_cam_2   # CHANGE ME
+      - type: grid
+        cards:
+          - type: heading
+            heading: Back
+          - <<: *cam
+            entity: camera.wyze_cam_3   # CHANGE ME
+          - <<: *cam
+            entity: camera.wyze_cam_4   # CHANGE ME
+      - *nav
+
+  # ==========================================================
+  - title: Kitchen
+    path: kitchen
+    icon: mdi:stove
+    type: sections
+    max_columns: 2
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: Samsung
+            icon: mdi:fridge
+          - type: custom:mushroom-entity-card
+            entity: binary_sensor.fridge_door   # CHANGE ME
+            name: Fridge door
+            icon: mdi:fridge-outline
+            grid_options: { columns: 6 }
+          - type: custom:mushroom-entity-card
+            entity: sensor.oven_operating_state   # CHANGE ME
+            name: Oven
+            icon: mdi:stove
+            grid_options: { columns: 6 }
+          - type: custom:mushroom-entity-card
+            entity: sensor.microwave_operating_state   # CHANGE ME
+            name: Microwave
+            icon: mdi:microwave
+            grid_options: { columns: 6 }
+          - type: custom:mushroom-entity-card
+            entity: sensor.cooktop_operating_state   # CHANGE ME
+            name: Cooktop
+            icon: mdi:gas-burner
+            grid_options: { columns: 6 }
+      - type: grid
+        cards:
+          - type: heading
+            heading: Air
+            icon: mdi:air-filter
+          - type: custom:mushroom-fan-card
+            entity: fan.dreo_purifier   # CHANGE ME
+            name: Purifier
+            icon_animation: true
+            show_percentage_control: true
+            grid_options: { columns: full }
+      - *nav
+
+  # ==========================================================
+  - title: Cleaning
+    path: cleaning
+    icon: mdi:robot-vacuum
+    type: sections
+    max_columns: 2
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: Roborock
+            icon: mdi:robot-vacuum
+          - type: custom:mushroom-vacuum-card
+            entity: vacuum.roborock   # CHANGE ME
+            icon_animation: true
+            commands: [start_pause, stop, return_home, locate, clean_spot]
+            grid_options: { columns: full }
+          - type: picture-entity
+            entity: image.roborock_map   # CHANGE ME
+            show_state: false
+            show_name: false
+            grid_options: { columns: full }
+      - type: grid
+        cards:
+          - type: heading
+            heading: Schedule
+            icon: mdi:calendar-clock
+          - type: custom:mushroom-entity-card
+            entity: input_boolean.vacuum_schedule_enabled
+            tap_action: { action: toggle }
+            icon_color: green
+            grid_options: { columns: full }
+          - type: tile
+            entity: input_datetime.vacuum_time
+            grid_options: { columns: full }
+      - *nav
+
+  # ==========================================================
+  - title: Music
+    path: music
+    icon: mdi:music-note
+    type: sections
+    max_columns: 2
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: Zing
+            icon: mdi:music-circle
+          # Replaced by the custom Zing integration's media player later
+          - type: iframe
+            url: https://www.zingmusic.com   # CHANGE ME (Zing web player URL)
+            aspect_ratio: 140%      # tall, phone-friendly
+            grid_options: { columns: full }
+          - type: custom:mushroom-template-card
+            primary: Open Zing
+            secondary: In a new tab
+            icon: mdi:open-in-new
+            icon_color: pink
+            tap_action: { action: url, url_path: https://www.zingmusic.com }   # CHANGE ME
+            grid_options: { columns: full }
+      - *nav
+
+  # ==========================================================
+  #  CONNECT DEVICES - one tap per brand opens its setup / login
+  #  Each tile turns green and says "Connected" once it's added.
+  #  (Admin account only - setup pages need admin rights.)
+  # ==========================================================
+  - title: Connect
+    path: connect
+    icon: mdi:link-variant-plus
+    type: sections
+    max_columns: 2
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: Connect your devices
+            icon: mdi:link-variant-plus
+          - &connect
+            type: custom:mushroom-template-card
+            primary: SimpliSafe
+            secondary: >-
+              {{ 'Connected' if integration_entities('simplisafe') | count > 0
+                 else 'Tap to sign in' }}
+            icon: mdi:shield-home
+            icon_color: >-
+              {{ 'green' if integration_entities('simplisafe') | count > 0 else 'blue' }}
+            tap_action:
+              action: navigate
+              navigation_path: /config/integrations/dashboard/add?domain=simplisafe
+            grid_options: { columns: full }
+          - <<: *connect
+            primary: Samsung (SmartThings)
+            secondary: >-
+              {{ 'Connected' if integration_entities('smartthings') | count > 0
+                 else 'Tap to sign in - oven, cooktop, fridge, microwave' }}
+            icon: mdi:fridge
+            icon_color: >-
+              {{ 'green' if integration_entities('smartthings') | count > 0 else 'blue' }}
+            tap_action:
+              action: navigate
+              navigation_path: /config/integrations/dashboard/add?domain=smartthings
+          - <<: *connect
+            primary: Kasa plugs
+            secondary: >-
+              {{ 'Connected' if integration_entities('tplink') | count > 0
+                 else 'Tap to add' }}
+            icon: mdi:power-plug
+            icon_color: >-
+              {{ 'green' if integration_entities('tplink') | count > 0 else 'blue' }}
+            tap_action:
+              action: navigate
+              navigation_path: /config/integrations/dashboard/add?domain=tplink
+          - <<: *connect
+            primary: Roborock
+            secondary: >-
+              {{ 'Connected' if integration_entities('roborock') | count > 0
+                 else 'Tap to sign in' }}
+            icon: mdi:robot-vacuum
+            icon_color: >-
+              {{ 'green' if integration_entities('roborock') | count > 0 else 'blue' }}
+            tap_action:
+              action: navigate
+              navigation_path: /config/integrations/dashboard/add?domain=roborock
+          - <<: *connect
+            primary: Dreo purifier
+            secondary: >-
+              {{ 'Connected' if integration_entities('dreo') | count > 0
+                 else 'Tap to sign in' }}
+            icon: mdi:air-purifier
+            icon_color: >-
+              {{ 'green' if integration_entities('dreo') | count > 0 else 'blue' }}
+            tap_action:
+              action: navigate
+              navigation_path: /config/integrations/dashboard/add?domain=dreo
+          - <<: *connect
+            primary: Wyze cameras
+            secondary: >-
+              {{ 'Connected' if integration_entities('generic') | count > 0
+                 else 'Step 1: install Wyze Bridge add-on' }}
+            icon: mdi:cctv
+            icon_color: >-
+              {{ 'green' if integration_entities('generic') | count > 0 else 'orange' }}
+            tap_action:
+              action: navigate
+              navigation_path: /hassio/store
+      - type: grid
+        cards:
+          - type: heading
+            heading: Setup tools
+            icon: mdi:toolbox
+          - <<: *connect
+            primary: Your app store (Gittel302)
+            secondary: Wyze Bridge and ZeroTier, built from your repo
+            icon: mdi:store
+            icon_color: indigo
+            tap_action: { action: navigate, navigation_path: /hassio/store }
+          - <<: *connect
+            primary: ZeroTier (remote access)
+            secondary: Install ZeroTier from your Gittel302 store
+            icon: mdi:vpn
+            icon_color: indigo
+            tap_action: { action: navigate, navigation_path: /hassio/store }
+          - <<: *connect
+            primary: Add a camera stream (Wyze step 2)
+            secondary: After the bridge runs, add each cam here
+            icon: mdi:video-plus
+            icon_color: indigo
+            tap_action:
+              action: navigate
+              navigation_path: /config/integrations/dashboard/add?domain=generic
+          - <<: *connect
+            primary: All integrations
+            secondary: Everything that's connected
+            icon: mdi:puzzle
+            icon_color: grey
+            tap_action: { action: navigate, navigation_path: /config/integrations/dashboard }
+      - *nav

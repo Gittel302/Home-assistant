@@ -1,0 +1,130 @@
+# ============================================================
+#  SECURITY - SimpliSafe alarm, smoke/CO, water, doorbell, Wyze motion
+#  Entity IDs marked  # CHANGE ME  are placeholders. After you add
+#  each integration, find the real IDs in Settings > Entities.
+# ============================================================
+
+script:
+  leaving_home:
+    alias: "Leaving home"
+    icon: mdi:exit-run
+    sequence:
+      - action: alarm_control_panel.alarm_arm_away
+        target:
+          entity_id: alarm_control_panel.simplisafe_home   # CHANGE ME
+      - action: switch.turn_off
+        target:
+          entity_id:
+            - switch.kasa_plug_1   # CHANGE ME
+            - switch.kasa_plug_2   # CHANGE ME
+
+  arriving_home:
+    alias: "Arriving home"
+    icon: mdi:home-import-outline
+    sequence:
+      - action: alarm_control_panel.alarm_disarm
+        target:
+          entity_id: alarm_control_panel.simplisafe_home   # CHANGE ME
+        # SimpliSafe may ask for your PIN. Add it to secrets.yaml and use:
+        # data:
+        #   code: !secret simplisafe_pin
+
+automation:
+  # --- Alarm triggered ---------------------------------------
+  - id: security_alarm_triggered
+    alias: "Security: alarm triggered"
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id: alarm_control_panel.simplisafe_home   # CHANGE ME
+        to: triggered
+    actions:
+      - action: notify.notify
+        data:
+          title: "ALARM"
+          message: "SimpliSafe alarm is going off!"
+          data:
+            push:
+              interruption-level: critical   # iPhone: break through silent
+            ttl: 0
+            priority: high                   # Android: deliver right away
+
+  # --- Smoke or CO ------------------------------------------
+  - id: security_smoke_co
+    alias: "Security: smoke or CO detected"
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id:
+          - binary_sensor.smoke_detector     # CHANGE ME
+          - binary_sensor.smoke_co_detector  # CHANGE ME
+        to: "on"
+    actions:
+      - action: notify.notify
+        data:
+          title: "SMOKE / CO"
+          message: "{{ trigger.to_state.name }} detected smoke or CO."
+          data:
+            push:
+              interruption-level: critical
+            ttl: 0
+            priority: high
+      # Turn the purifier off so it doesn't spread smoke
+      - action: fan.turn_off
+        target:
+          entity_id: fan.dreo_purifier   # CHANGE ME
+        continue_on_error: true
+
+  # --- Water leak / freeze -----------------------------------
+  - id: security_water_freeze
+    alias: "Security: water leak or freeze"
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.water_sensor   # CHANGE ME
+        to: "on"
+      - trigger: numeric_state
+        entity_id: sensor.freeze_sensor_temperature   # CHANGE ME
+        below: 40
+    actions:
+      - action: notify.notify
+        data:
+          title: "Water / freeze alert"
+          message: "{{ trigger.to_state.name }}: {{ trigger.to_state.state }}"
+
+  # --- Doorbell ----------------------------------------------
+  - id: security_doorbell
+    alias: "Security: doorbell pressed"
+    mode: single
+    max_exceeded: silent
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.doorbell   # CHANGE ME
+        to: "on"
+    actions:
+      - action: notify.notify
+        data:
+          message: "Someone is at the door."
+      - delay: "00:00:30"   # don't spam on repeated presses
+
+  # --- Wyze motion while you're away -------------------------
+  - id: security_camera_motion_away
+    alias: "Security: camera motion while away"
+    mode: single
+    max_exceeded: silent
+    triggers:
+      - trigger: state
+        entity_id:
+          - binary_sensor.wyze_cam_1_motion   # CHANGE ME
+          - binary_sensor.wyze_cam_2_motion   # CHANGE ME
+          - binary_sensor.wyze_cam_3_motion   # CHANGE ME
+          - binary_sensor.wyze_cam_4_motion   # CHANGE ME
+        to: "on"
+    conditions:
+      - condition: state
+        entity_id: alarm_control_panel.simplisafe_home   # CHANGE ME
+        state: armed_away
+    actions:
+      - action: notify.notify
+        data:
+          message: "Motion on {{ trigger.to_state.name }} while you're away."
+      - delay: "00:02:00"

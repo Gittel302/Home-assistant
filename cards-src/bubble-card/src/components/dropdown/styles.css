@@ -1,0 +1,311 @@
+/* =====================================================================
+   OLD HA frontend (mwc/MDC-based ha-select)
+   These styles are injected into ha-select's shadow DOM and the container.
+   On new HA they are no-ops (target elements that no longer exist).
+   ===================================================================== */
+
+mwc-list-item {
+    border-radius: var(--bubble-select-list-border-radius, var(--bubble-border-radius, 24px));
+    margin: 0 8px;
+}
+
+mwc-list-item[selected] {
+    color: var(--primary-text-color) !important;
+    background-color: var(--bubble-select-list-item-accent-color, var(--bubble-list-item-accent-color, var(--bubble-accent-color, var(--bubble-default-color)))); /* Added the missing 'select' in the first var without removing the previous one for compatibilty */ 
+}
+
+ha-select {
+    --mdc-shape-medium: var(--bubble-select-list-border-radius, var(--bubble-border-radius, calc(var(--row-height,56px)/2)));
+    --mdc-theme-surface: var(--bubble-select-list-background-color, var(--bubble-select-main-background-color, var(--bubble-main-background-color, var(--card-background-color, var(--secondary-background-color)))));
+    --mdc-shape-large: 32px;
+    --mdc-shape-small: 64px;
+    --mdc-menu-max-width: min-content;
+    --mdc-menu-min-width: var(--bubble-select-list-width, 200px);
+    --mdc-select-max-width: min-content;
+    --mdc-select-outlined-hover-border-color: transparent;
+    --mdc-select-outlined-idle-border-color: transparent;
+    --mdc-theme-primary: transparent;
+    --right-value: calc(var(--mdc-menu-min-width) - 160px);
+}
+
+.bubble-sub-button ha-select {
+    --right-value: calc(var(--mdc-menu-min-width) - 168px);
+}
+
+.mdc-select {
+    color: transparent !important;
+    width: 150px !important;
+    position: absolute !important;
+    pointer-events: none;
+    inset-inline-end: var(--right-value, 46px);
+    height: 0px !important;
+}
+
+.mdc-select.bubble-open-right {
+    inset-inline-end: auto;
+    inset-inline-start: calc(var(--right-value, 46px) - 58px);
+}
+
+.mdc-menu, mwc-list, .mdc-list-item {
+    pointer-events: auto;
+}
+
+/* Hide old HA dropdown scrollbars while keeping scroll behavior */
+.mdc-menu,
+mwc-list {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.mdc-menu::-webkit-scrollbar,
+mwc-list::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+}
+
+.mdc-select__dropdown-icon {
+    display: none !important;
+}
+
+.mdc-select__selected-text {
+    color: transparent !important;
+}
+
+.mdc-select__anchor {
+    width: 100%;
+    pointer-events: none;
+    top: -14px !important;
+    height: 28px !important;
+}
+
+/* =====================================================================
+   NEW HA frontend (webawesome-based ha-select with ha-dropdown)
+   ha-picker-field styles are injected into ha-select's shadow DOM:
+     - hide the native trigger button that would appear behind our arrow
+     - configure ha-dropdown's menu appearance
+   ha-dropdown-item styles are applied in the container's light DOM scope.
+   On old HA these are no-ops (target elements that do not exist).
+   ===================================================================== */
+
+/* Hide the ha-picker-field trigger but keep it for popup anchor positioning */
+ha-picker-field {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
+/* Constrain ha-select host so it matches our arrow button size */
+:host(.bubble-dropdown-select) {
+    height: 36px !important;
+    overflow: visible !important;
+}
+
+/* ha-dropdown: menu background color (via webawesome surface token) */
+ha-dropdown {
+    --wa-color-surface-raised: var(--bubble-select-list-background-color, var(--bubble-select-main-background-color, var(--bubble-main-background-color, var(--card-background-color, var(--secondary-background-color)))));
+}
+
+/* ha-dropdown menu panel: match old mwc-menu appearance */
+ha-dropdown::part(menu) {
+    border: none !important;
+    border-radius: var(--bubble-select-list-border-radius, var(--bubble-border-radius, 32px)) !important;
+    min-width: var(--bubble-select-list-width, 200px) !important;
+    padding: 8px 0 !important;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+ha-dropdown::part(menu)::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+}
+
+/* ha-dropdown-item: match old mwc-list-item dimensions and spacing (light DOM scope) */
+ha-dropdown-item {
+    /* Match old mwc-list-item min-height */
+    min-height: 48px !important;
+    border-radius: var(--bubble-select-list-border-radius, var(--bubble-border-radius, 24px)) !important;
+    margin: 0 8px;
+    overflow: hidden;
+    /* Suppress any default webawesome border on items */
+    border: none !important;
+    outline: none !important;
+    /* Explicitly re-enable pointer events: the container has pointer-events:none,
+       but CSS spec allows descendants with an explicit value to still be targets */
+    pointer-events: auto;
+}
+
+/* Keep the initial programmatic focus from looking like a stuck hover state. */
+ha-dropdown-item:not([selected]):focus:not(:hover) {
+    background-color: transparent !important;
+}
+
+ha-dropdown-item[selected]:focus:not(:hover) {
+    background-color: var(--bubble-select-list-item-accent-color, var(--bubble-list-item-accent-color, var(--bubble-accent-color, var(--bubble-default-color)))) !important;
+}
+
+/* ha-dropdown-item selected state: match old mwc-list-item[selected] appearance */
+ha-dropdown-item[selected] {
+    /* Override primary color (used for text/icons) to match HA primary text */
+    --primary-color: var(--primary-text-color);
+    /* Override background fill to use the Bubble Card accent color */
+    --ha-color-fill-primary-quiet-resting: var(--bubble-select-list-item-accent-color, var(--bubble-list-item-accent-color, var(--bubble-accent-color, var(--bubble-default-color))));
+    --ha-color-fill-primary-quiet-hover: var(--bubble-select-list-item-accent-color, var(--bubble-list-item-accent-color, var(--bubble-accent-color, var(--bubble-default-color))));
+}
+
+/* The keypad an alarm asks its code on. It takes the place of the options
+   inside the menu, so the options step aside while it is shown. */
+.bubble-dropdown-select.has-keypad > ha-dropdown-item {
+    display: none;
+}
+
+.bubble-keypad {
+    --bubble-keypad-key-size: 52px;
+    display: grid;
+    grid-template-columns: repeat(3, var(--bubble-keypad-key-size));
+    gap: 10px;
+    justify-content: center;
+    padding: 4px 18px 12px;
+    /* A keypad reads the same way in every language. */
+    direction: ltr;
+    outline: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.bubble-keypad-code {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 40px;
+    color: var(--secondary-text-color);
+    font-size: 14px;
+}
+
+.bubble-keypad-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: var(--primary-text-color);
+}
+
+.bubble-keypad-code.is-wrong {
+    animation: bubble-keypad-wrong 0.4s;
+}
+
+@keyframes bubble-keypad-wrong {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-6px); }
+    40%, 80% { transform: translateX(6px); }
+}
+
+.bubble-keypad-key {
+    all: unset;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--bubble-keypad-key-size);
+    height: var(--bubble-keypad-key-size);
+    border-radius: 50%;
+    background-color: color-mix(in srgb, var(--primary-text-color) 10%, transparent);
+    color: var(--primary-text-color);
+    font-size: 18px;
+    font-weight: 600;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 0.15s, transform 0.1s, opacity 0.2s;
+    --mdc-icon-size: 24px;
+}
+
+.bubble-keypad-key ha-icon {
+    display: flex;
+    pointer-events: none;
+}
+
+@media (hover: hover) {
+    .bubble-keypad-key:hover {
+        background-color: color-mix(in srgb, var(--primary-text-color) 16%, transparent);
+    }
+}
+
+.bubble-keypad-key:active {
+    transform: scale(0.94);
+    background-color: color-mix(in srgb, var(--primary-text-color) 22%, transparent);
+}
+
+.bubble-keypad-key:focus-visible {
+    outline: 2px solid var(--bubble-select-list-item-accent-color, var(--bubble-list-item-accent-color, var(--bubble-accent-color, var(--bubble-default-color))));
+    outline-offset: 2px;
+}
+
+/* The one key that sends the code carries the accent, like the option that is
+   selected in a list. */
+.bubble-keypad-submit,
+.bubble-keypad-submit:hover,
+.bubble-keypad-submit:active {
+    background-color: var(--bubble-select-list-item-accent-color, var(--bubble-list-item-accent-color, var(--bubble-accent-color, var(--bubble-default-color))));
+}
+
+.bubble-keypad.is-empty .bubble-keypad-submit {
+    opacity: 0.4;
+    pointer-events: none;
+}
+
+/* =====================================================================
+   Shared styles (apply to both old and new HA)
+   ===================================================================== */
+
+.bubble-dropdown-container {
+    display: flex !important;
+    position: relative;
+    pointer-events: none;
+    width: auto;
+    align-self: center;
+    align-items: center;
+    justify-content: center;
+}
+
+.bubble-dropdown-arrow {
+    display: flex;
+    position: absolute;
+    background: var(--bubble-select-arrow-background-color, var(--bubble-icon-background-color, var(--bubble-secondary-background-color, var(--card-background-color, var(--ha-card-background)))));
+    height: 36px;
+    width: 36px;
+    pointer-events: none;
+    border-radius: var(--bubble-select-button-border-radius, var(--bubble-border-radius, 20px));
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s, transform 0.2s;
+    pointer-events: none;
+}
+
+.bubble-dropdown-select {
+    position: relative;
+    width: 36px;
+}
+
+.bubble-dropdown-inner-border {
+    display: none;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border: var(--bubble-select-border, solid 2px var(--bubble-accent-color, var(--bubble-default-color)));
+    border-radius: var(--bubble-border-radius, 28px);
+    box-sizing: border-box;
+    pointer-events: none;
+}
+
+.bubble-sub-button .bubble-dropdown-inner-border,
+.bubble-sub-button-group .bubble-dropdown-inner-border {
+    border-radius: var(--bubble-border-radius, 18px);
+}

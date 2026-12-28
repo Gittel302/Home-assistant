@@ -1,0 +1,640 @@
+configuration:
+  wyze:
+    name: Wyze Account
+    description: >-
+      Credentials for your Wyze account. API ID / Key come from 
+      the [Wyze Developer Console](https://developer-api-console.wyze.com/#/apikey/view).
+    fields:
+      email:
+        name: Email
+        description: Email address for your Wyze account
+      password:
+        name: Password
+        description: Password for your Wyze account
+      api_id:
+        name: API ID
+        description: API ID from the Wyze Developer Console
+      api_key:
+        name: API Key
+        description: API Key from the Wyze Developer Console
+      totp_key:
+        name: TOTP Key
+        description: TOTP secret for two-factor authentication (optional)
+
+  bridge:
+    name: Bridge (WebUI + REST API)
+    description: >-
+      The bridge's own HTTP server settings. IP is the one most users need
+      to set; the rest are advanced auth controls.
+    fields:
+      ip:
+        name: Host IP
+        description: >-
+          Home Assistant host IP address. Required for in-browser WebRTC
+          playback to work through ingress.
+      auth:
+        name: Enable WebUI Auth
+        description: >-
+          Require HTTP Basic auth for the WebUI and REST API on port 5080.
+          The sidebar panel does not ask for it.
+      username:
+        name: WebUI Username
+        description: Username when Enable WebUI Auth is on
+      password:
+        name: WebUI Password
+        description: Password when Enable WebUI Auth is on
+      api_token:
+        name: REST API Token
+        description: >-
+          Bearer token required on REST API calls. Independent of the WebUI
+          auth above.
+      stream_auth:
+        name: Stream Auth
+        description: "Global RTSP/WebRTC consumer credentials (format: user:pass). Also protects the go2rtc API when go2rtc.api_username is empty. With neither set, the go2rtc API on port 1984 is open to the LAN with no auth."
+      go2rtc_url:
+        name: External go2rtc URL
+        description: >-
+          Use an existing go2rtc instance (e.g. Frigate's) instead of
+          starting our own. Format: http://host:1984. When set, recording
+          and stream auth are ignored. Set those in the remote go2rtc
+          config.
+      stun_server:
+        name: STUN Server
+        description: >-
+          STUN server that go2rtc uses to find its public address for
+          WebRTC. Default stun:stun.l.google.com:19302.
+
+  camera:
+    name: Camera Defaults
+    description: Defaults applied to every camera unless overridden below.
+    fields:
+      quality:
+        name: Default Quality
+        description: hd or sd
+      audio:
+        name: Enable Audio
+        description: Enable audio streaming by default
+      siren_enabled:
+        name: Allow Siren
+        description: >-
+          Off by default. When on, MQTT set/alarm can fire the camera siren.
+          That command also flashes the status LED.
+      garage_enabled:
+        name: Allow Garage Door
+        description: >-
+          Off by default. When on, the camera's page, the REST API and Home
+          Assistant can open and close the garage door of a camera with the
+          Wyze garage door controller. When off, they show only its state.
+      lan_ip_resolve:
+        name: Verify LAN IPs
+        description: >-
+          Find each LAN-dialed camera (TUTK, Gwell P2P) by its MAC (ARP)
+          before it is dialed, instead of trusting the IP the Wyze cloud
+          last saw. Default on.
+      lan_ip_sweep:
+        name: Allow LAN Sweep
+        description: >-
+          When a camera isn't at any known address, sweep the local subnet
+          for its MAC (paced, capped at a /22, backed off per camera).
+          Default on.
+      lan_ip_recheck:
+        name: LAN IP Recheck Interval
+        description: >-
+          How often streaming cameras are re-verified, e.g. 2m or 90s. 0
+          disables. Default 2m.
+      tutk_remote:
+        name: Cameras on Another Network
+        description: >-
+          When a TUTK camera is not on this network, ask the TUTK servers
+          for its address and connect over the internet. No port forwarding
+          is necessary. When off, the bridge connects to TUTK cameras only
+          on this network. Default on.
+      webrtc_profile:
+        name: WebRTC Profile
+        description: >-
+          Profile that go2rtc asks a WebRTC camera for, for example 2k. none
+          asks for nothing. Empty: the Bulb Cam asks for 2k at quality hd and
+          sends 640x360 at sd.
+      stream_linger:
+        name: Stream Linger
+        description: >-
+          Time that the session of a TUTK or WebRTC camera stays open after
+          its last viewer leaves, for example 30s. A move from the dashboard
+          to the camera's page then does not connect again. 0 ends the
+          session at once. Default 30s.
+      lake_linger:
+        name: Lake Linger
+        description: >-
+          Time that the session of a Pan v4, Bulb Cam Pan or Solar Cam Pan
+          stays open after its last viewer leaves, for example 15s or 1m. A
+          viewer that comes back in that time gets the picture at once. 0
+          ends the session at once. Default 15s.
+      tutk_fallback_threshold:
+        name: TUTK to WebRTC Fallback
+        description: >-
+          Failed TUTK connects in a row before the bridge streams the
+          camera over Wyze WebRTC until the add-on restarts. 0 disables.
+          Default 5.
+      refresh_interval:
+        name: Camera List Refresh
+        description: >-
+          How often the bridge reads the camera list from the Wyze cloud,
+          e.g. 30m or 1h. Default 30m.
+      ha_stream_cameras:
+        name: Live Cameras in Home Assistant
+        description: >-
+          Off by default. When on, the bridge adds a Generic Camera for each
+          camera, camera.wyze_<mac>_live, with its RTSP stream, so Home
+          Assistant cards can play it live. Turning it off does not remove
+          them; delete them in Devices & services.
+      split_lenses:
+        name: One Camera for Each Lens
+        description: >-
+          Default on. A Cam Pan Duo sends the pictures of its two lenses in
+          one picture. When on, each lens is also a camera of its own,
+          <camera>_lens1 (top) and <camera>_lens2 (bottom). The stream of a
+          lens uses CPU while someone watches it outside the WebUI.
+      options:
+        name: Per-Camera Overrides
+        description: >-
+          Override quality, audio, record, WebRTC profile, ONVIF port or
+          record command per camera. Click + to add an entry.
+        fields:
+          cam_name:
+            name: Camera Name
+            description: >-
+              Wyze camera name in lowercase, with underscores for spaces,
+              e.g. front_door.
+          quality:
+            name: Quality
+            description: hd or sd
+          audio:
+            name: Audio
+            description: Stream audio for this camera. Off, a TUTK or Lake camera has no audio track and no intercom
+          record:
+            name: Record
+            description: Record this camera, whatever Record All Cameras says
+          webrtc_profile:
+            name: WebRTC Profile
+            description: WebRTC profile for this camera, e.g. 2k
+          rtsp_url:
+            name: RTSP URL
+            description: >-
+              Take the video from the RTSP server of the camera (V3, Pan v3
+              or V4 on recent firmware). The address that the Wyze app
+              shows, with the login in front, e.g.
+              rtsp://user:password@192.168.1.20:554/stream0
+          onvif_port:
+            name: ONVIF Port
+            description: >-
+              A fixed port for this camera's ONVIF device. Camera Ports in
+              the ONVIF section does this for all cameras. For the substream,
+              add an entry with _sub at the end of the camera name
+          substream_width:
+            name: Substream Width
+            description: >-
+              Width of this camera's <camera>_sub stream, in place of
+              go2rtc's Substream Width. 0 turns it off for this camera.
+          substream_codec:
+            name: Substream Codec
+            description: >-
+              h264 makes this camera's <camera>_sub stream H.264 in the full
+              size of the camera, for an H.265 camera and an NVR that needs
+              H.264. It uses much CPU while watched. Leave this entry's
+              Substream Width empty. none turns it off for this camera.
+          substream:
+            name: SD Substream
+            description: >-
+              Turns the SD channel substream on or off for this camera, in
+              place of go2rtc's SD Substream.
+          split_lenses:
+            name: One Camera for Each Lens
+            description: >-
+              Turns the cameras for each lens on or off for this camera, in
+              place of the option for all cameras.
+          ptz_invert:
+            name: Invert Pan and Tilt
+            description: >-
+              yes changes left with right and up with down. no does not.
+              follow uses the camera's Rotate 180 setting. Empty is follow
+              for the Pan v3 and no for the other models.
+          auto_wake:
+            name: Wake by Itself
+            description: >-
+              When on, the dashboard plays this camera and interval
+              snapshots include it. Empty is off for a battery camera and
+              on for the others. Set it to on for a doorbell on wires.
+          record_cmd:
+            name: Record Command
+            description: >-
+              ffmpeg command for this camera's recordings, in place of
+              Record Command under Recording
+
+  snapshot:
+    name: Snapshots
+    description: >-
+      Periodic JPEG captures. Path and file_name are templates accepting
+      {cam_name}, {CAM_NAME}, and strftime tokens (%Y %m %d %H %M %S %s).
+    fields:
+      path:
+        name: Directory Template
+        description: >-
+          Directory for snapshot files. HA default
+          `/media/wyze_bridge/snapshots/{cam_name}/%Y/%m/%d`.
+      file_name:
+        name: Filename Template
+        description: Filename stem; .jpg auto-appended. Default `%H-%M-%S`.
+      interval:
+        name: Interval (seconds)
+        description: 0 disables periodic capture
+      keep:
+        name: Keep Duration
+        description: Auto-delete snapshots older than this (e.g. 72h, 7d; 0 = keep forever)
+      cameras:
+        name: Cameras
+        description: >-
+          Camera names to snapshot (one per entry). Empty list = all
+          cameras, but interval snapshots do not wake a battery camera
+
+  record:
+    name: Recording
+    description: Continuous on-disk recording via go2rtc.
+    fields:
+      all:
+        name: Record All Cameras
+        description: Enable recording for every camera by default
+      path:
+        name: Directory Template
+        description: >-
+          Recording directory. HA default
+          `/media/wyze_bridge/recordings/{cam_name}/%Y/%m/%d`.
+      file_name:
+        name: Filename Template
+        description: Filename stem; .mp4 auto-appended. Default `%H-%M-%S`.
+      length:
+        name: Segment Length
+        description: Duration per recording segment (e.g. 60s, 5m, 1h)
+      keep:
+        name: Keep Duration
+        description: Auto-delete recordings older than this (e.g. 7d; 0 = keep forever)
+      cmd:
+        name: Record Command
+        description: >-
+          Custom ffmpeg command for the recordings, with tokens such as
+          {rtsp_url} and {output}. See the README, "Custom ffmpeg
+          command". Empty uses the built-in command.
+
+  mqtt:
+    name: MQTT
+    description: >-
+      MQTT broker settings. If the Mosquitto broker add-on is installed,
+      leave these blank. The add-on finds the host, username, and password.
+    fields:
+      enabled:
+        name: Enable MQTT
+        description: Force-enable MQTT publishing
+      host:
+        name: Host
+        description: MQTT broker hostname
+      port:
+        name: Port
+        description: MQTT broker port
+      username:
+        name: Username
+        description: MQTT broker username
+      password:
+        name: Password
+        description: MQTT broker password
+      topic:
+        name: Base Topic
+        description: MQTT topic prefix for bridge / camera messages
+      discovery_topic:
+        name: Discovery Topic
+        description: Home Assistant MQTT discovery prefix
+
+  filter:
+    name: Camera Filter
+    description: Limit which cameras the bridge exposes.
+    fields:
+      names:
+        name: Names
+        description: Camera names to include (one per entry; click + to add)
+      models:
+        name: Models
+        description: Model codes to include (one per entry)
+      macs:
+        name: MAC addresses
+        description: MAC addresses to include (one per entry)
+      blocks:
+        name: Block Mode
+        description: Invert the filter. Listed cameras are excluded, not included.
+
+  location:
+    name: Location
+    description: Geographic coordinates for sunrise/sunset snapshot scheduling.
+    fields:
+      latitude:
+        name: Latitude
+        description: Decimal degrees (e.g. 38.627)
+      longitude:
+        name: Longitude
+        description: Decimal degrees (e.g. -90.199)
+
+  webhooks:
+    name: Webhooks
+    description: HTTP notifications on camera state changes.
+    fields:
+      urls:
+        name: URLs
+        description: URLs to notify (one per entry; HA validates each as a URL)
+
+  alerts:
+    name: Alerts
+    description: >-
+      Copy the motion and sound events of the Wyze cloud, with their
+      snapshots and clips, to local storage. They show in the WebUI.
+    fields:
+      interval:
+        name: Poll Interval
+        description: >-
+          How often the bridge asks the Wyze cloud for new events, e.g.
+          1m or 5m. 0 disables alerts. Default 1m.
+      path:
+        name: Directory
+        description: Directory for the alert files. Default /media/alerts.
+      keep:
+        name: Keep Duration
+        description: >-
+          Delete alerts older than this, e.g. 7d. 0 keeps them forever.
+          Default 7d.
+
+  onvif:
+    name: ONVIF
+    description: >-
+      Serve each camera as its own ONVIF device, at
+      /onvif/<cam_name>/device_service, for NVRs that take one camera per
+      device.
+    fields:
+      enabled:
+        name: Enable ONVIF
+        description: Default off.
+      port:
+        name: Port
+        description: >-
+          Port for all cameras. Default 8600.
+      camera_ports:
+        name: Camera Ports
+        description: >-
+          Gives each camera a port of its own too. They start one above
+          Port: 8601 with the default 8600. Turn it on for an NVR that takes
+          only a host and a port. Settings in the WebUI lists the addresses.
+          UniFi Protect takes only one camera from each IP address, also
+          with this on. Default off.
+      discovery:
+        name: WS-Discovery
+        description: >-
+          Answer ONVIF discovery on UDP 3702, so NVRs find the cameras.
+          In UniFi Protect, add the camera by its port, not from the list of
+          found cameras. Default on.
+      username:
+        name: Username
+        description: >-
+          ONVIF user. Empty uses the stream_auth user, else the WebUI user,
+          else no auth.
+      password:
+        name: Password
+        description: Password for the ONVIF user.
+
+  gwell:
+    name: Gwell Protocol Cameras
+    description: >-
+      Wyze cameras on the Gwell (IoTVideo) protocol. The OG and the Window
+      Cam stream through the gwell-proxy sidecar. The doorbells stream over
+      WebRTC and need no sidecar.
+    fields:
+      enabled:
+        name: Enable Gwell Cameras
+        description: >-
+          Include Gwell cameras. gwell-proxy connects to an OG or a Window
+          Cam only while it has a viewer. Default on.
+      deadman_timeout:
+        name: Gwell Stall Timeout
+        description: >-
+          Time with no video before gwell-proxy reconnects a camera, for
+          example 45s or 2m. Default 30s.
+      stall_timeout:
+        name: Gwell Quick Stall Check
+        description: >-
+          Time with no video, after the stream starts, before gwell-proxy
+          ends the P2P session and connects again, for example 5s. A stalled
+          relay does not recover. Default off.
+      reconnect_delay:
+        name: Gwell Reconnect Delay
+        description: >-
+          Time to wait before gwell-proxy connects a camera again. The delay
+          doubles after each failed handshake, to a maximum of 1m. Default
+          10s.
+      linger:
+        name: Gwell Linger
+        description: >-
+          Time that the session of an OG or a Window Cam stays open after
+          its last viewer leaves, for example 45s or 2m. 0 ends the session
+          at once. Default 45s.
+      port:
+        name: gwell-proxy Port
+        description: >-
+          Port on 127.0.0.1 where gwell-proxy serves the OG cameras to
+          go2rtc. Change it only when another program on the host uses it.
+          Default 5081.
+      manual_ips:
+        name: Manual LAN IPs
+        description: >-
+          Set the LAN IP of a Gwell camera that the bridge cannot find by
+          ARP, for example on another VLAN. Without a LAN IP, gwell-proxy
+          uses the cloud relay, which does not keep a stream up. MAC is the
+          12-hex MAC (80482C8E1563) or the full device id
+          (GW_GC1_80482C8E1563). Click + to add an entry.
+        fields:
+          mac:
+            name: MAC
+            description: 80482C8E1563 or GW_GC1_80482C8E1563
+          lan_ip:
+            name: LAN IP
+            description: The camera's IP address, e.g. 192.168.1.50
+
+  models:
+    name: Camera Model Registry
+    description: >-
+      Add a new Wyze model code, or change how a known model streams,
+      without a new bridge build.
+    fields:
+      overrides:
+        name: Model Overrides
+        description: >-
+          One entry per model. An entry sets every flag for the model, and a
+          switch that is off sets its flag to false, so turn on all the
+          flags the model needs. An empty name keeps the built-in name.
+          `is_gwell` marks a Gwell camera. `is_gwell_p2p` streams it through
+          gwell-proxy on the LAN. `is_webrtc` streams over Wyze WebRTC.
+          `is_pan` shows the pan and tilt controls. `port_sweep` finds
+          the port of a camera that does not answer TUTK discovery on UDP
+          32761. `no_webrtc` keeps the camera on TUTK when TUTK fails.
+          `gwell_lenses` sets night vision over a Gwell control session.
+          `stacked_lenses` splits a Gwell picture that has two lenses.
+          `is_lake` streams over Wyze's Agora service and has priority over
+          the other paths. `is_battery` adds a battery level sensor
+          and leaves the camera asleep until you play it. Not set,
+          `port_sweep`, `no_webrtc`,
+          `gwell_lenses`, `stacked_lenses`, `is_lake`, the `lake_` options and
+          `is_battery` keep the built-in value. See DEVELOPER.md, "Adding a
+          camera model".
+        fields:
+          model:
+            name: Model Code
+            description: Wyze product model, e.g. HL_CAM4 or GW_GC1
+          name:
+            name: Display Name
+            description: Empty keeps the built-in name
+          is_gwell:
+            name: Gwell Camera
+            description: The camera uses the Gwell (IoTVideo) protocol
+          is_gwell_p2p:
+            name: Gwell P2P on the LAN
+            description: Stream through gwell-proxy on the LAN
+          is_webrtc:
+            name: Wyze WebRTC
+            description: Stream over Wyze WebRTC
+          is_pan:
+            name: Pan Camera
+            description: Show the pan and tilt controls
+          port_sweep:
+            name: TUTK Port Sweep
+            description: >-
+              Sweep the UDP ports for a camera that does not answer TUTK
+              discovery on 32761. On for the Floodlight V2 (HL_CFL2)
+          no_webrtc:
+            name: No Wyze WebRTC
+            description: >-
+              Wyze has no WebRTC route for the model, so TUTK failures do
+              not move the camera to WebRTC. On for the V3 (WYZE_CAKP2JFUS)
+          gwell_lenses:
+            name: Gwell Night Vision Lenses
+            description: >-
+              Lens count of the camera's Gwell night vision setting, 0 to
+              2. 2 for the Cam Pan Duo (GW_DUO), 1 for the OG (GW_GC1)
+          stacked_lenses:
+            name: Lenses in One Picture
+            description: >-
+              2 when the camera sends the pictures of its two lenses one
+              above the other in one picture, else 0. 2 for the Cam Pan Duo
+              (GW_DUO)
+          is_lake:
+            name: Lake (Agora)
+            description: >-
+              Stream over Wyze's Agora service. On for the Pan v4 (HL_PAN4),
+              Bulb Cam Pan (HL_BCP) and Solar Cam Pan (ME_WCO3)
+          lake_resolution:
+            name: Lake Top Resolution
+            description: >-
+              The camera's own value for its top resolution. Empty is 2k;
+              2.5k for the Bulb Cam Pan
+          lake_codec:
+            name: Lake Video Codec
+            description: >-
+              Empty keeps the built-in value: h264 for the Battery Video
+              Doorbell (ME_DB1), h265 for the others. Try the other one when
+              a Lake camera connects but gives no video
+          lake_sealed:
+            name: Lake Sealed Commands
+            description: >-
+              Encrypt the commands to the camera. Try it when a Lake camera
+              gives no video. On for the Bulb Cam Pan
+          lake_wakeup:
+            name: Lake Wakeup
+            description: >-
+              Wake a battery camera before the stream starts. On for the
+              Solar Cam Pan
+          is_battery:
+            name: Battery Camera
+            description: >-
+              Show the battery level in Home Assistant, and leave the camera
+              asleep until you play it. On for the Outdoor, Outdoor V2,
+              Battery Cam Pro, Solar Cam Pan, Battery Video Doorbell,
+              Doorbell Pro, Doorbell Duo and ME_BTC
+
+  go2rtc:
+    name: go2rtc
+    description: >-
+      Ports, API auth and extra streams of the go2rtc that the add-on
+      runs. Not used with an External go2rtc URL.
+    fields:
+      api_port:
+        name: API Port
+        description: go2rtc API and web UI port. Default 1984.
+      api_username:
+        name: API Username
+        description: >-
+          Basic auth user for go2rtc's /api. Set both user and password.
+          Empty uses the first Stream Auth user. Clients on the host do
+          not need it. With no API user and no Stream Auth, the go2rtc
+          API and web UI are open to the LAN with no auth.
+      api_password:
+        name: API Password
+        description: Password for the go2rtc API user
+      rtsp_port:
+        name: RTSP Port
+        description: Default 8554.
+      webrtc_port:
+        name: WebRTC Port
+        description: Default 8889.
+      substream_width:
+        name: Substream Width
+        description: >-
+          Adds a <camera>_sub stream to each camera at this width (for
+          example 640; at most 1280), for grid views and NVR substreams. go2rtc
+          transcodes it with ffmpeg only while it has a viewer. Empty or
+          0 is off.
+      substream_codec:
+        name: Substream Codec
+        description: >-
+          h264 adds a <camera>_sub stream to each camera, H.264 in the full
+          size of the camera. It uses much CPU while watched, so it is
+          better to set it for one camera, in Per-Camera Overrides. Substream
+          Width wins when it is set. Empty or none is off.
+      substream:
+        name: SD Substream
+        description: >-
+          Adds a <camera>_sub stream to each TUTK camera from its own SD
+          channel (360p), with no transcode. A WebRTC camera gets a copy
+          of its main stream, or a 640 transcode when the main stream asks
+          for a profile. Substream Width and Substream Codec win when they
+          are set.
+      extra_streams:
+        name: Extra Streams
+        description: >-
+          More go2rtc streams next to the Wyze cameras, for any source
+          that go2rtc reads. A camera name wins when the names are the
+          same. Click + to add an entry.
+        fields:
+          name:
+            name: Stream Name
+            description: e.g. frigate_front
+          source:
+            name: Source
+            description: e.g. rtsp://frigate:8554/front
+      extra_yaml:
+        name: Extra YAML
+        description: >-
+          go2rtc YAML that the bridge adds after its own section, for
+          settings that the fields above do not have.
+
+  debug:
+    name: Debugging
+    description: Log verbosity and protocol tracing.
+    fields:
+      log_level:
+        name: Log Level
+        description: trace, debug, info, warn, or error. The bridge's own log only
+      force_iotc_detail:
+        name: Verbose TUTK Logging
+        description: The bridge logs at trace, go2rtc at debug with each TUTK handshake. Turn on for stream problems

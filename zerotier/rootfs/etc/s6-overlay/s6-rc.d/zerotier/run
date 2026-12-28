@@ -1,0 +1,16 @@
+#!/command/with-contenv bashio
+# shellcheck shell=bash
+# ==============================================================================
+# Home Assistant Community App: ZeroTier One
+# Runs ZeroTier One
+# ==============================================================================
+declare -a options
+
+bashio::log.info "Starting ZeroTier One..."
+
+# Skip the privilege check and do not attempt to drop privileges
+options+=(-U)
+options+=("-p$(bashio::app.port 9993)")
+
+# Run the ZeroTier One
+exec zerotier-one "${options[@]}"

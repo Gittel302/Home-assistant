@@ -1,0 +1,48 @@
+# ============================================================
+#  Home Assistant - main configuration
+#  Copy this whole folder into Home Assistant's /config folder
+#  (File editor or Studio Code Server add-on).
+# ============================================================
+
+# Loads the standard set: frontend, mobile app, history, energy, etc.
+default_config:
+
+homeassistant:
+  name: Home
+  country: US
+  time_zone: America/New_York
+  unit_system: us_customary
+  # Every file in /config/packages is loaded automatically.
+  # Add a new device area = add a new file there. Nothing else to change.
+  packages: !include_dir_named packages
+
+# Themes live in /config/themes (one file per theme)
+frontend:
+  themes: !include_dir_merge_named themes
+  # card-mod, built from source in this repo (config/www/gittel). No HACS.
+  extra_module_url:
+    - /local/gittel/card-mod.js
+
+# Dashboards written as code (kept in /config/dashboards)
+lovelace:
+  # Dashboard card packs come from this repo (config/www/gittel), not HACS.
+  resource_mode: yaml
+  resources:
+    - url: /local/gittel/mushroom.js
+      type: module
+    - url: /local/gittel/bubble-card/bubble-card.js
+      type: module
+  dashboards:
+    home-main:
+      mode: yaml
+      title: Home
+      icon: mdi:home
+      show_in_sidebar: true
+      filename: dashboards/home.yaml
+
+# Keep two weeks of history so the database stays small
+recorder:
+  purge_keep_days: 14
+
+logger:
+  default: warning

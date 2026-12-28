@@ -1,0 +1,59 @@
+{
+  "entity": {
+    "climate": {
+      "heater": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "eco": "mdi:leaf",
+              "h1": "mdi:thermometer-low",
+              "h2": "mdi:thermometer",
+              "h3": "mdi:thermometer-high",
+              "h4": "mdi:fire",
+              "h5": "mdi:fire-circle",
+              "none": "mdi:fan",
+              "natural": "mdi:weather-windy",
+              "sleep": "mdi:sleep",
+              "auto": "mdi:fan-auto"
+            }
+          },
+          "swing_mode": {
+            "state": {
+              "off": "mdi:stop-circle-outline",
+              "on": "mdi:arrow-left-right",
+              "oscillate": "mdi:arrow-oscillating",
+              "30": "mdi:arrow-left-right-bold-outline",
+              "60": "mdi:angle-acute",
+              "90": "mdi:angle-right",
+              "120": "mdi:angle-obtuse",
+              "horizontal": "mdi:arrow-expand-horizontal",
+              "vertical": "mdi:arrow-expand-vertical",
+              "both": "mdi:arrow-expand-all"
+            }
+          }
+        }
+      }
+    },
+    "fan": {
+      "fan": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "normal": "mdi:fan",
+              "natural": "mdi:leaf",
+              "sleep": "mdi:sleep",
+              "auto": "mdi:fan-auto",
+              "manual": "mdi:hand-back-right",
+              "turbo": "mdi:fan-speed-3",
+              "reverse": "mdi:swap-horizontal",
+              "custom": "mdi:tune-variant",
+              "low": "mdi:fan-speed-1",
+              "medium": "mdi:fan-speed-2",
+              "high": "mdi:fan-speed-3"
+            }
+          }
+        }
+      }
+    }
+  }
+}

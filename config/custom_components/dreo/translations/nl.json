@@ -1,0 +1,461 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Dreo-gebruikersnaam en wachtwoord invoeren",
+        "data": {
+          "username": "E-mailadres",
+          "password": "Wachtwoord",
+          "region": "Regio"
+        },
+        "data_description": {
+          "region": "Kies de Dreo-cloudregio voor je account. Automatische detectie werkt voor de meeste gebruikers."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Voer je nieuwe Dreo-wachtwoord in",
+        "data": {
+          "password": "Wachtwoord"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Verificatie mislukt.",
+      "cannot_connect": "Verbinding met Dreo mislukt."
+    },
+    "abort": {
+      "single_instance_allowed": "Er is slechts één instantie toegestaan.",
+      "already_configured": "Dit account is al geconfigureerd.",
+      "reauth_successful": "Opnieuw verifiëren is gelukt."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Dreo-opties",
+        "data": {
+          "auto_reconnect": "Automatisch opnieuw verbinden als de websocket wegvalt."
+        }
+      }
+    }
+  },
+  "services": {
+    "set_rgbic_segments": {
+      "name": "RGBIC-segmentkleuren instellen",
+      "description": "Stelt de segmentkleuren van een compatibele Dreo 530S in op catalogusvolgorde.",
+      "fields": {
+        "device_id": {"name": "Apparaat", "description": "Selecteer een compatibele Dreo 530S-luchtreiniger."},
+        "colors": {"name": "Segmentkleuren", "description": "Voer voor elk segment in catalogusvolgorde een kleur in #RRGGBB-formaat in."}
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "water_empty": {
+        "name": "Waterreservoir leeg",
+        "state": {
+          "off": "OK",
+          "on": "Leeg"
+        }
+      },
+      "fixed_conf_settle_pending": {
+        "name": "Wachten op hoekstabilisatie",
+        "state": {
+          "off": "Inactief",
+          "on": "Wacht"
+        }
+      },
+      "heating": {
+        "name": "Verwarmen",
+        "state": {
+          "off": "Inactief",
+          "on": "Verwarmt"
+        }
+      },
+      "main_power": {
+        "name": "Hoofdvoeding"
+      },
+      "heater_fault": {
+        "name": "Probleem",
+        "state": {
+          "off": "OK",
+          "on": "Storing"
+        }
+      }
+    },
+    "fan": {
+      "fan": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "normal": "Normaal",
+              "natural": "Natuurlijk",
+              "sleep": "Slaap",
+              "auto": "Auto",
+              "turbo": "Turbo",
+              "reverse": "Omgekeerd",
+              "custom": "Aangepast",
+              "low": "Laag",
+              "medium": "Gemiddeld",
+              "high": "Hoog"
+            }
+          }
+        }
+      },
+      "fan_speed": {
+        "name": "Ventilatorsnelheid",
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "low": "Laag",
+              "medium": "Gemiddeld",
+              "high": "Hoog"
+            }
+          }
+        }
+      }
+    },
+    "climate": {
+      "air_conditioner": {
+        "name": "Airconditioner"
+      },
+      "heater": {
+        "name": "Kachel",
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "eco": "Eco",
+              "h1": "H1",
+              "h2": "H2",
+              "h3": "H3",
+              "h4": "H4",
+              "h5": "H5",
+              "none": "Geen",
+              "natural": "Natuurlijk",
+              "sleep": "Slaap",
+              "auto": "Auto"
+            }
+          },
+          "swing_mode": {
+            "state": {
+              "off": "Uit",
+              "on": "Aan",
+              "oscillate": "Zwenken",
+              "30": "30°",
+              "60": "60°",
+              "90": "90°",
+              "120": "120°",
+              "horizontal": "Horizontaal",
+              "vertical": "Verticaal",
+              "both": "Beide"
+            }
+          }
+        }
+      }
+    },
+    "switch": {
+      "fan_reverse": {
+        "name": "Bladen omkeren"
+      },
+      "flip_backward": {
+        "name": "Naar achteren kantelen"
+      },
+      "misoperation_correction": {
+        "name": "Foutcorrectie"
+      },
+      "osc_reset_on_power_off": {
+        "name": "Zwenkstand resetten na uitschakelen"
+      },
+      "horizontally_oscillating": {
+        "name": "Horizontaal zwenken"
+      },
+      "vertically_oscillating": {
+        "name": "Verticaal zwenken"
+      },
+      "display_auto_off": {
+        "name": "Display automatisch uit"
+      },
+      "ambient_light": {
+        "name": "Sfeerverlichting"
+      },
+      "panel_sound": {
+        "name": "Paneelgeluid"
+      },
+      "mist": {
+        "name": "Vernevelen"
+      },
+      "adaptive_brightness": {
+        "name": "Adaptieve helderheid"
+      },
+      "mute_on": {
+        "name": "Paneel dempen"
+      },
+      "oscon": {
+        "name": "Zwenken"
+      },
+      "ptcon": {
+        "name": "PTC"
+      },
+      "airflow_360": {
+        "name": "360°-luchtstroom"
+      },
+      "window_detection": {
+        "name": "Open-raamdetectie"
+      },
+      "childlockon": {
+        "name": "Kinderslot"
+      },
+      "locatemeon": {
+        "name": "Aanwezigheidssensor"
+      },
+      "light": {
+        "name": "Licht"
+      },
+      "humidify": {
+        "name": "Bevochtigen"
+      },
+      "warm_mist": {
+        "name": "Warme nevel"
+      },
+      "display_light": {
+        "name": "Displayverlichting"
+      },
+      "auto_mode": {
+        "name": "Automatisch inschakelen"
+      },
+      "scheon": {
+        "name": "Schema"
+      },
+      "follow_me": {
+        "name": "Volg mij"
+      },
+      "purifyon": {
+        "name": "Zuivering"
+      }
+    },
+    "sensor": {
+      "temperature": {
+        "name": "Temperatuur"
+      },
+      "people_detected": {
+        "name": "Gedetecteerde personen"
+      },
+      "follow_me_angle": {
+        "name": "Volghoek"
+      },
+      "humidity": {
+        "name": "Luchtvochtigheid"
+      },
+      "use_hours": {
+        "name": "Gebruik sinds reiniging"
+      },
+      "reach_target_temp": {
+        "name": "Doeltemperatuur bereikt",
+        "state": {
+          "yes": "Ja",
+          "no": "Nee"
+        }
+      },
+      "status": {
+        "name": "Status",
+        "state": {
+          "standby": "Stand-by",
+          "ckcfm": "Configureren",
+          "cooking": "Koken",
+          "off": "Uit",
+          "ckpause": "Pauze",
+          "ckcomplete": "Voltooid"
+        }
+      },
+      "cook_end_time": {
+        "name": "Einde kooktijd"
+      },
+      "pm25": {
+        "name": "PM2.5"
+      },
+      "air_quality_level": {
+        "name": "Luchtkwaliteitsniveau"
+      },
+      "water": {
+        "name": "Waterniveau",
+        "state": {
+          "ok": "OK",
+          "empty": "Leeg"
+        }
+      },
+      "energy": {
+        "name": "Energie"
+      },
+      "use_hours_hm": {
+        "name": "Gebruik sinds reiniging"
+      },
+      "filter_life": {
+        "name": "Filterlevensduur"
+      },
+      "water_level_percent": {
+        "name": "Waterniveau in procenten"
+      },
+      "filter_active": {
+        "name": "Filter actief",
+        "state": {
+          "active": "actief",
+          "inactive": "inactief"
+        }
+      },
+      "target_humidity_reached": {
+        "name": "Doelvochtigheid bereikt",
+        "state": {
+          "yes": "Ja",
+          "no": "Nee"
+        }
+      },
+      "heater_fault": {
+        "name": "Storing",
+        "state": {
+          "ok": "OK",
+          "tip_over": "Omgevallen (P4)",
+          "other": "Andere storing"
+        }
+      }
+    },
+    "number": {
+      "fixed_conf_settle_seconds": {
+        "name": "Wachttijd voor hoekstabilisatie"
+      },
+      "horizontal_angle": {
+        "name": "Horizontale hoek"
+      },
+      "vertical_angle": {
+        "name": "Verticale hoek"
+      },
+      "horizontal_osc_angle_left": {
+        "name": "Horizontale zwenkhoek links"
+      },
+      "horizontal_osc_angle_right": {
+        "name": "Horizontale zwenkhoek rechts"
+      },
+      "vertical_osc_angle_top": {
+        "name": "Verticale zwenkhoek boven"
+      },
+      "vertical_osc_angle_bottom": {
+        "name": "Verticale zwenkhoek onder"
+      },
+      "osc_angle": {
+        "name": "Zwenkhoek"
+      },
+      "horizontal_oscillation_angle": {
+        "name": "Horizontale zwenkhoek"
+      },
+      "vertical_oscillation_angle": {
+        "name": "Verticale zwenkhoek"
+      },
+      "target_humidity": {
+        "name": "Doelvochtigheid"
+      },
+      "fog_level": {
+        "name": "Nevelniveau"
+      },
+      "sleep_target_humidity": {
+        "name": "Doelvochtigheid (slaapstand)"
+      },
+      "ambient_light_threshold_low": {
+        "name": "Ondergrens vochtigheid sfeerverlichting"
+      },
+      "ambient_light_threshold_high": {
+        "name": "Bovengrens vochtigheid sfeerverlichting"
+      },
+      "ambient_light_level": {
+        "name": "Sfeerverlichtingsniveau"
+      },
+      "temperature_offset": {
+        "name": "Temperatuurafwijking"
+      },
+      "timer_on": {
+        "name": "Timer Aan"
+      },
+      "timer_off": {
+        "name": "Timer Uit"
+      }
+    },
+    "select": {
+      "mist_level": {
+        "name": "Nevelniveau",
+        "state": {
+          "low": "Laag",
+          "medium": "Gemiddeld",
+          "high": "Hoog"
+        }
+      },
+      "ambient_light_mode": {
+        "name": "Sfeerverlichtingsmodus",
+        "state": {
+          "humidity": "Vochtigheid",
+          "color": "Kleur",
+          "breath": "Ademen",
+          "cycle": "cyclisch"
+        }
+      },
+      "three_d_angle_preset": {
+        "name": "3D-hoekvoorinstelling"
+      },
+      "display_mode": {
+        "name": "Displaymodus",
+        "state": {
+          "off": "Uit",
+          "on": "Aan",
+          "auto": "Automatisch"
+        }
+      },
+      "rgb_effect_speed": {
+        "name": "RGB-effectsnelheid",
+        "state": {
+          "low": "Laag",
+          "medium": "Gemiddeld",
+          "high": "Hoog"
+        }
+      },
+      "sensor_light_theme": {
+        "name": "Sensorlichtthema",
+        "state": {
+          "purple_pink": "Paars/Roze",
+          "blue_green": "Blauw/Groen",
+          "green_blue": "Groen/Blauw",
+          "orange_yellow": "Oranje/Geel"
+        }
+      },
+      "horizontal_oscillation_angle": {
+        "name": "Horizontale zwenkhoek",
+        "state": {
+          "30": "30°",
+          "60": "60°",
+          "90": "90°"
+        }
+      },
+      "vertical_oscillation_angle": {
+        "name": "Verticale zwenkhoek",
+        "state": {
+          "30": "30°",
+          "60": "60°"
+        }
+      }
+    },
+    "light": {
+      "light": {
+        "name": "Licht"
+      },
+      "rgb_light": {
+        "name": "RGB-licht",
+        "state_attributes": {
+          "effect": {
+            "state": {
+              "indicator": "Indicator"
+            }
+          }
+        }
+      },
+      "ambient_light": {
+        "name": "Sfeerverlichting"
+      }
+    }
+  }
+}

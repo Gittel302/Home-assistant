@@ -1,0 +1,66 @@
+# ============================================================
+#  KITCHEN (Samsung via SmartThings) + AIR (Dreo purifier)
+# ============================================================
+
+automation:
+  # --- Fridge door left open ---------------------------------
+  - id: kitchen_fridge_door
+    alias: "Kitchen: fridge door left open"
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.fridge_door   # CHANGE ME (once fridge is paired)
+        to: "on"
+        for: "00:03:00"
+    actions:
+      - action: notify.notify
+        data:
+          message: "The fridge door has been open for 3 minutes."
+
+  # --- Oven left on while you're away ------------------------
+  - id: kitchen_oven_away
+    alias: "Kitchen: oven on while away"
+    triggers:
+      - trigger: state
+        entity_id: alarm_control_panel.simplisafe_home   # CHANGE ME
+        to: armed_away
+    conditions:
+      - condition: not
+        conditions:
+          - condition: state
+            entity_id: sensor.oven_operating_state   # CHANGE ME
+            state: ["off", "ready", "unavailable"]
+    actions:
+      - action: notify.notify
+        data:
+          title: "Oven check"
+          message: "You left, but the oven looks like it's still on."
+
+  # --- Purifier: day / night modes ---------------------------
+  - id: air_purifier_day
+    alias: "Air: purifier auto in the morning"
+    triggers:
+      - trigger: time
+        at: "07:00:00"
+    actions:
+      - action: fan.turn_on
+        target:
+          entity_id: fan.dreo_purifier   # CHANGE ME
+      - action: fan.set_preset_mode
+        target:
+          entity_id: fan.dreo_purifier   # CHANGE ME
+        data:
+          preset_mode: auto   # check names in the purifier's attributes
+        continue_on_error: true
+
+  - id: air_purifier_night
+    alias: "Air: purifier sleep at night"
+    triggers:
+      - trigger: time
+        at: "22:30:00"
+    actions:
+      - action: fan.set_preset_mode
+        target:
+          entity_id: fan.dreo_purifier   # CHANGE ME
+        data:
+          preset_mode: sleep
+        continue_on_error: true

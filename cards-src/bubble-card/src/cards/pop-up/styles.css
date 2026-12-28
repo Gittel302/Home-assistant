@@ -1,0 +1,1318 @@
+.bubble-pop-up-container {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    margin-top: calc(-1 * var(--bubble-pop-up-header-overlap, 50px));
+    max-width: 100%;
+    grid-gap: var(--bubble-pop-up-gap, 14px);
+    gap: var(--bubble-pop-up-gap, 14px);
+    column-gap: var(--bubble-pop-up-gap, 14px);
+    --grid-gap: var(--bubble-pop-up-gap, 14px);
+    --vertical-stack-card-gap: var(--bubble-pop-up-gap, 14px);
+    --horizontal-stack-card-gap: var(--bubble-pop-up-gap, 14px);
+    --stack-card-gap: var(--bubble-pop-up-gap, 14px);
+    --row-size: 1;
+    -ms-overflow-style: none; /* for Internet Explorer, Edge */
+    scrollbar-width: none; /* for Firefox */
+    overflow: auto; 
+    grid-auto-rows: min-content;
+    --bubble-pop-up-visible-bottom-padding: 18px;
+    --bubble-pop-up-extra-bottom-space: max(0px, calc(var(--bubble-pop-up-bottom-padding, 84px) - var(--bubble-pop-up-visible-bottom-padding, 18px)));
+    padding: 18px 18px var(--bubble-pop-up-visible-bottom-padding, 18px) 18px;
+    border-radius: var(--bubble-pop-up-content-border-radius, var(--bubble-pop-up-border-radius, var(--bubble-border-radius, 42px)));
+    -webkit-clip-path: inset(0 round var(--bubble-pop-up-content-border-radius, var(--bubble-pop-up-border-radius, var(--bubble-border-radius, 42px))));
+    clip-path: inset(0 round var(--bubble-pop-up-content-border-radius, var(--bubble-pop-up-border-radius, var(--bubble-border-radius, 42px))));
+    box-sizing: border-box;
+    touch-action: pan-x pan-y pinch-zoom;
+    overscroll-behavior: contain;
+}
+
+.bubble-pop-up:not(.no-header):not(.editor) > .bubble-pop-up-container {
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+    -webkit-clip-path: inset(0 round 0 0 var(--bubble-pop-up-content-border-radius, var(--bubble-pop-up-border-radius, var(--bubble-border-radius, 42px))) var(--bubble-pop-up-content-border-radius, var(--bubble-pop-up-border-radius, var(--bubble-border-radius, 42px))));
+    clip-path: inset(0 round 0 0 var(--bubble-pop-up-content-border-radius, var(--bubble-pop-up-border-radius, var(--bubble-border-radius, 42px))) var(--bubble-pop-up-content-border-radius, var(--bubble-pop-up-border-radius, var(--bubble-border-radius, 42px))));
+}
+
+.bubble-pop-up:not(.editor):not(.popup-mode-centered):not(.popup-mode-adaptive-dialog) > .bubble-pop-up-container {
+    border-bottom-right-radius: 0;
+    border-bottom-left-radius: 0;
+    -webkit-clip-path: inset(0 round var(--bubble-pop-up-content-border-radius, var(--bubble-pop-up-border-radius, var(--bubble-border-radius, 42px))) var(--bubble-pop-up-content-border-radius, var(--bubble-pop-up-border-radius, var(--bubble-border-radius, 42px))) 0 0);
+    clip-path: inset(0 round var(--bubble-pop-up-content-border-radius, var(--bubble-pop-up-border-radius, var(--bubble-border-radius, 42px))) var(--bubble-pop-up-content-border-radius, var(--bubble-pop-up-border-radius, var(--bubble-border-radius, 42px))) 0 0);
+}
+
+.bubble-pop-up:not(.no-header):not(.editor):not(.popup-mode-centered):not(.popup-mode-adaptive-dialog) > .bubble-pop-up-container {
+    -webkit-clip-path: inset(0 round 0);
+    clip-path: inset(0 round 0);
+}
+
+.bubble-pop-up.popup-mode-fit-content.popup-mode-with-bottom-offset:not(.editor) > .bubble-pop-up-container::after {
+    content: "";
+    display: block;
+    width: 100%;
+    flex: 0 0 var(--bubble-pop-up-extra-bottom-space, 0px);
+    min-height: var(--bubble-pop-up-extra-bottom-space, 0px);
+    pointer-events: none;
+}
+
+.bubble-pop-up.editor .bubble-pop-up-container {
+    overscroll-behavior: auto;
+}
+
+/* Inline in the editor there is a panel behind the pop-up and scrolling it by
+   dragging the header is the only way a touch user reaches the rest of it. */
+.bubble-pop-up.editor > .bubble-header-container {
+    touch-action: auto;
+}
+
+.bubble-pop-up:not(.editor):not(.is-popup-closed) .bubble-pop-up-container {
+    --bubble-pop-up-mask-top-alpha: 1;
+    --bubble-pop-up-mask-bottom-alpha: 1;
+    --bubble-pop-up-mask-top-stop: 0px;
+    --bubble-pop-up-mask-bottom-stop: 0px;
+    mask-image: linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, var(--bubble-pop-up-mask-top-alpha)) 0px,
+        black var(--bubble-pop-up-mask-top-stop),
+        black calc(100% - var(--bubble-pop-up-mask-bottom-stop)),
+        rgba(0, 0, 0, var(--bubble-pop-up-mask-bottom-alpha)) 100%
+    );
+    -webkit-mask-image: linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, var(--bubble-pop-up-mask-top-alpha)) 0px,
+        black var(--bubble-pop-up-mask-top-stop),
+        black calc(100% - var(--bubble-pop-up-mask-bottom-stop)),
+        rgba(0, 0, 0, var(--bubble-pop-up-mask-bottom-alpha)) 100%
+    );
+    mask-repeat: no-repeat;
+    -webkit-mask-repeat: no-repeat;
+    mask-size: 100% 100%;
+    -webkit-mask-size: 100% 100%;
+}
+
+.bubble-pop-up:not(.editor):not(.is-popup-closed) .bubble-pop-up-container.is-scrollable {
+    --bubble-pop-up-mask-top-alpha: 0;
+    --bubble-pop-up-mask-bottom-alpha: 0;
+    --bubble-pop-up-mask-top-stop: 24px;
+    --bubble-pop-up-mask-bottom-stop: 16px;
+}
+
+.bubble-pop-up-container > * {
+    flex-shrink: 0 !important;
+}
+
+.bubble-pop-up.card-content {
+    width: 100% !important;
+    padding: 0 !important;
+}
+
+/* Confining a module's selectors stops it matching the cards a pop-up carries,
+   but font-family, weight and colour are inherited: a rule that legitimately
+   styles the shell above still hands its values down to every card below. This
+   is where that stops, so an embedded Home Assistant card reads exactly as it
+   does on the dashboard (#2529). It carries no !important on purpose: once the
+   selectors are confined nothing competes for it here, and a theme still wins
+   through the tokens it sets. The grid class is the one both the normal and the
+   editor container carry. */
+.bubble-pop-up .bubble-cards-grid-container {
+    font-family: var(--ha-font-family-body, var(--mdc-typography-body1-font-family, Roboto, sans-serif));
+    font-size: var(--ha-font-size-m, 14px);
+    font-weight: var(--ha-font-weight-normal, 400);
+    font-style: normal;
+    letter-spacing: normal;
+    line-height: normal;
+    zoom: 1;
+}
+
+.bubble-pop-up {
+    /* Where the dashboard content starts. Home Assistant publishes it as
+       --ha-sidebar-width from 2026.6, and before that it is measured from the
+       panel HA rendered (tools/content-inset.js). --mdc-drawer-width is
+       deliberately gone from this chain. HA drops --ha-sidebar-width when the
+       sidebar is hidden, and the legacy token would then re-add a sidebar that
+       is not on screen, pushing the pop-up off to the side (#2537). */
+    --bubble-pop-up-content-inline-start: var(--bubble-content-inline-start, var(--ha-sidebar-width, 0px));
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    gap: var(--vertical-stack-card-gap, var(--stack-card-gap, 8px));
+    transition: transform 0.3s ease;
+    position: fixed;
+    width: 100%;
+    max-width: 100%;
+    border-radius: var(--bubble-pop-up-border-radius, var(--bubble-border-radius, 42px)) var(--bubble-pop-up-border-radius, var(--bubble-border-radius, 42px)) 0 0;
+    box-sizing: border-box;
+    margin-inline-start: var(--custom-margin);
+    inset-inline-start: 7px;
+    z-index: 5 !important;
+    isolation: isolate;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+}
+
+.bubble-pop-up:not(.editor)::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    backdrop-filter: var(--custom-popup-filter);
+    -webkit-backdrop-filter: var(--custom-popup-filter);
+    transition: opacity 0.4s ease;
+}
+
+.bubble-pop-up[data-bubble-popup-blur-will-change="true"]:not(.editor)::before {
+    will-change: opacity;
+}
+
+.bubble-pop-up.is-popup-opened:not(.editor):not([data-bubble-popup-blur-guard="true"])::before,
+.bubble-pop-up.is-closing:not(.editor):not(.is-switch-closing)::before {
+    opacity: 1;
+}
+
+.bubble-pop-up.is-opening[data-bubble-popup-blur-guard="true"]:not(.editor)::before,
+.bubble-pop-up.is-popup-closed:not(.editor)::before,
+.bubble-pop-up.is-closing.is-switch-closing::before {
+    opacity: 0;
+}
+
+.bubble-pop-up.popup-performance-default:not(.editor)::before {
+    content: none;
+}
+
+/* The edge-to-edge companion app leaves the top safe-area inset to the page */
+.bubble-pop-up:not(.editor) {
+    --bubble-pop-up-safe-area-top: var(--safe-area-inset-top, 0px);
+    --bubble-pop-up-available-height: calc(100vh - 56px - var(--bubble-pop-up-safe-area-top) - var(--custom-height-offset-mobile));
+    height: auto;
+    top: calc(56px + var(--bubble-pop-up-safe-area-top) + var(--custom-height-offset-mobile));
+    bottom: 0;
+}
+
+.bubble-pop-up.is-popup-closed:not(.editor) {
+    contain: layout paint;
+    contain-intrinsic-size: 0 0;
+    pointer-events: none;
+}
+
+.bubble-pop-up.popup-mode-fit-content:not(.editor) {
+    --bubble-pop-up-bottom-padding: 18px;
+    top: auto;
+    bottom: 0;
+    max-height: var(--bubble-pop-up-available-height);
+}
+
+.bubble-pop-up.popup-mode-fit-content.popup-mode-with-bottom-offset:not(.editor) {
+    --bubble-pop-up-bottom-padding: 84px;
+}
+
+.bubble-pop-up.popup-mode-centered:not(.editor) {
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    margin: auto !important;
+    width: calc(100vw - 32px) !important;
+    max-width: var(--desktop-width, 540px) !important;
+    min-width: 0 !important;
+    height: fit-content !important;
+    max-height: calc(100vh - 112px - 2 * var(--custom-height-offset-desktop, 0px)) !important;
+    border-radius: var(--bubble-pop-up-border-radius, var(--bubble-border-radius, 42px)) !important;
+    --bubble-pop-up-bottom-padding: 18px;
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease !important;
+}
+
+.bubble-pop-up.popup-mode-centered .bubble-pop-up-background {
+    border-radius: var(--bubble-pop-up-border-radius, var(--bubble-border-radius, 42px)) !important;
+}
+
+.bubble-pop-up.popup-mode-centered.is-popup-closed:not(.editor) {
+    contain: paint !important;
+    transform: scale(0.85) !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
+.bubble-pop-up.popup-mode-centered.is-popup-opened:not(.editor),
+.bubble-pop-up.popup-mode-centered.is-opening:not(.editor) {
+    transform: scale(1) !important;
+    opacity: 1 !important;
+}
+
+.bubble-pop-up.popup-mode-centered.is-closing:not(.editor) {
+    transform: scale(0.9) !important;
+    opacity: 0 !important;
+    border-radius: var(--bubble-pop-up-border-radius, var(--bubble-border-radius, 42px)) !important;
+    transition: transform 0.2s ease-in, opacity 0.2s ease-in !important;
+}
+
+@keyframes bubble-popup-fast-open-bottom-sheet {
+    from {
+        transform: translateY(14px);
+        opacity: 0.84;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+@keyframes bubble-popup-fast-open-dialog {
+    from {
+        transform: translateY(8px) scale(0.985);
+        opacity: 0.88;
+    }
+    to {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+    }
+}
+
+.bubble-pop-up.is-fast-opening:not(.editor):not(.popup-mode-centered):not(.popup-mode-adaptive-dialog) {
+    animation: bubble-popup-fast-open-bottom-sheet 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bubble-pop-up.is-fast-opening.popup-mode-centered:not(.editor),
+.bubble-pop-up.is-fast-opening.popup-mode-adaptive-dialog:not(.editor) {
+    animation: bubble-popup-fast-open-dialog 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media only screen and (max-width: 600px) {
+    .bubble-pop-up.popup-mode-centered.popup-mode-full-width-on-mobile:not(.editor) {
+        width: 100vw !important;
+        max-width: 100vw !important;
+    }
+}
+
+@media only screen and (min-width: 768px) {
+    .bubble-pop-up.popup-mode-centered:not(.editor) {
+        inset-inline-start: var(--bubble-pop-up-content-inline-start) !important;
+    }
+}
+
+.bubble-pop-up.popup-mode-adaptive-dialog:not(.editor) {
+    --bubble-pop-up-bottom-padding: 18px;
+    top: auto;
+    bottom: 0;
+    max-height: var(--bubble-pop-up-available-height);
+}
+
+.bubble-pop-up:not(.editor):not(.is-standalone-pop-up):not(.popup-mode-fit-content):not(.popup-mode-centered):not(.popup-mode-adaptive-dialog) {
+    height: 100%;
+    top: auto;
+    bottom: calc(-56px - var(--bubble-pop-up-safe-area-top) - var(--custom-height-offset-mobile));
+}
+
+.bubble-pop-up.is-standalone-pop-up:not(.popup-mode-fit-content):not(.popup-mode-centered):not(.popup-mode-adaptive-dialog):not(.editor) {
+    --bubble-pop-up-bottom-padding: 84px;
+}
+
+.bubble-pop-up.is-standalone-pop-up:not(.popup-mode-fit-content):not(.popup-mode-centered):not(.popup-mode-adaptive-dialog):not(.editor) > .bubble-pop-up-container::after {
+    content: "";
+    display: block;
+    width: 100%;
+    flex: 0 0 var(--bubble-pop-up-extra-bottom-space, 0px);
+    min-height: var(--bubble-pop-up-extra-bottom-space, 0px);
+    pointer-events: none;
+}
+
+.bubble-pop-up:not(.editor):not(.is-standalone-pop-up):not(.popup-mode-fit-content):not(.popup-mode-centered):not(.popup-mode-adaptive-dialog) .bubble-pop-up-container {
+    height: 100%;
+    margin-top: -50px;
+    padding-top: 18px;
+    padding-bottom: calc(140px + var(--bubble-pop-up-safe-area-top) + var(--custom-height-offset-mobile));
+    mask-image: linear-gradient(to bottom, transparent 0px, black 24px, black calc(100% - 40px), transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0px, black 24px, black calc(100% - 40px), transparent 100%);
+    touch-action: pan-y pinch-zoom;
+}
+
+.bubble-pop-up:not(.editor):not(.is-standalone-pop-up):not(.popup-mode-fit-content):not(.popup-mode-centered):not(.popup-mode-adaptive-dialog).is-popup-opened .bubble-pop-up-container > * {
+    contain: style;
+    contain-intrinsic-size: auto 120px;
+}
+
+@media (max-width: 870px), (max-height: 500px) {
+    .bubble-pop-up.popup-mode-adaptive-dialog:not(.editor) > .bubble-pop-up-container {
+        border-bottom-right-radius: 0;
+        border-bottom-left-radius: 0;
+        -webkit-clip-path: inset(0 round var(--bubble-pop-up-content-border-radius, var(--bubble-pop-up-border-radius, var(--bubble-border-radius, 42px))) var(--bubble-pop-up-content-border-radius, var(--bubble-pop-up-border-radius, var(--bubble-border-radius, 42px))) 0 0);
+        clip-path: inset(0 round var(--bubble-pop-up-content-border-radius, var(--bubble-pop-up-border-radius, var(--bubble-border-radius, 42px))) var(--bubble-pop-up-content-border-radius, var(--bubble-pop-up-border-radius, var(--bubble-border-radius, 42px))) 0 0);
+    }
+
+    .bubble-pop-up.popup-mode-adaptive-dialog:not(.no-header):not(.editor) > .bubble-pop-up-container {
+        -webkit-clip-path: inset(0 round 0);
+        clip-path: inset(0 round 0);
+    }
+
+    .bubble-pop-up.popup-mode-adaptive-dialog.popup-mode-with-bottom-offset:not(.editor) {
+        --bubble-pop-up-bottom-padding: 84px;
+    }
+
+    .bubble-pop-up.popup-mode-adaptive-dialog.popup-mode-with-bottom-offset:not(.editor) > .bubble-pop-up-container::after {
+        content: "";
+        display: block;
+        width: 100%;
+        flex: 0 0 var(--bubble-pop-up-extra-bottom-space, 0px);
+        min-height: var(--bubble-pop-up-extra-bottom-space, 0px);
+        pointer-events: none;
+    }
+}
+
+.bubble-pop-up.popup-style-classic:not(.editor) > .bubble-header-container::before {
+    content: "";
+    display: block;
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 40px;
+    height: 4px;
+    border-radius: 2px;
+    background-color: var(--divider-color);
+    pointer-events: none;
+    z-index: 4;
+}
+
+.bubble-pop-up.popup-mode-centered.popup-style-classic:not(.editor) > .bubble-header-container::before {
+    display: none;
+}
+
+.bubble-pop-up.popup-style-classic.editor:not(.popup-mode-centered):not(.popup-mode-adaptive-dialog) > .bubble-header-container::before {
+    content: "";
+    display: block;
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 40px;
+    height: 4px;
+    border-radius: 2px;
+    background-color: var(--divider-color);
+    pointer-events: none;
+    z-index: 4;
+}
+
+.bubble-pop-up.no-header:not(.popup-mode-centered):not(.editor) > .bubble-header-container::before {
+    content: "";
+    display: block;
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 40px;
+    height: 4px;
+    border-radius: 2px;
+    background-color: var(--divider-color);
+    pointer-events: none;
+    z-index: 4;
+}
+
+@media only screen and (min-width: 871px) and (min-height: 501px) {
+    .bubble-pop-up.popup-mode-adaptive-dialog:not(.editor) {
+        top: 0 !important;
+        inset-inline-start: var(--bubble-pop-up-content-inline-start) !important;
+        inset-inline-end: 0 !important;
+        bottom: 0 !important;
+        margin: auto !important;
+        width: calc(100vw - 32px) !important;
+        max-width: var(--desktop-width, 540px) !important;
+        min-width: 0 !important;
+        height: fit-content !important;
+        max-height: calc(100vh - 112px - 2 * var(--custom-height-offset-desktop, 0px)) !important;
+        border-radius: var(--bubble-pop-up-border-radius, var(--bubble-border-radius, 42px)) !important;
+        --bubble-pop-up-bottom-padding: 18px;
+        transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease !important;
+    }
+    .bubble-pop-up.popup-mode-adaptive-dialog .bubble-pop-up-background {
+        border-radius: var(--bubble-pop-up-border-radius, var(--bubble-border-radius, 42px)) !important;
+    }
+    .bubble-pop-up.popup-mode-adaptive-dialog.is-popup-closed:not(.editor) {
+        contain: paint !important;
+        transform: scale(0.85) !important;
+        opacity: 0 !important;
+        pointer-events: none !important;
+    }
+    .bubble-pop-up.popup-mode-adaptive-dialog.is-popup-opened:not(.editor),
+    .bubble-pop-up.popup-mode-adaptive-dialog.is-opening:not(.editor) {
+        transform: scale(1) !important;
+        opacity: 1 !important;
+    }
+    .bubble-pop-up.popup-mode-adaptive-dialog.is-closing:not(.editor) {
+        transform: scale(0.9) !important;
+        opacity: 0 !important;
+        border-radius: var(--bubble-pop-up-border-radius, var(--bubble-border-radius, 42px)) !important;
+        transition: transform 0.2s ease-in, opacity 0.2s ease-in !important;
+    }
+    .bubble-pop-up.popup-mode-adaptive-dialog.popup-style-classic:not(.editor) > .bubble-header-container::before {
+        display: none;
+    }
+}
+
+.bubble-pop-up.popup-style-classic > .bubble-header-container {
+    align-items: center;
+    padding: 0px 18px 12px 18px;
+    min-height: 56px;
+    gap: 8px;
+}
+
+.bubble-pop-up.popup-style-classic > .bubble-header-container > .bubble-header-actions {
+    gap: 8px;
+    flex-shrink: 0;
+    min-width: 40px;
+}
+
+.bubble-pop-up.popup-style-classic > .bubble-header-container > .bubble-header {
+    margin-inline-end: 0;
+    padding: 10px 0;
+    min-height: 48px;
+    align-items: center;
+}
+
+.bubble-pop-up.popup-style-classic > .bubble-header-container > .bubble-header .bubble-name {
+    font-size: 20px !important;
+    font-weight: 500 !important;
+    line-height: 1.2 !important;
+    color: var(--primary-text-color) !important;
+}
+
+.bubble-pop-up.popup-style-classic > .bubble-header-container > .bubble-header .name-without-icon {
+    margin-inline-start: 4px !important;
+}
+
+.bubble-pop-up.popup-style-classic > .bubble-header-container > .bubble-header .bubble-button-card-container {
+    background: none !important;
+    box-shadow: none !important;
+    cursor: default !important;
+}
+
+.bubble-pop-up.popup-style-classic > .bubble-header-container > .bubble-header .bubble-background {
+    display: none !important;
+}
+
+.bubble-pop-up.popup-style-classic > .bubble-header-container > .bubble-header .bubble-button-card-container > ha-ripple {
+    display: none !important;
+}
+
+.bubble-pop-up.popup-style-classic > .bubble-header-container > .bubble-header-actions > .bubble-header-action-button {
+    background-color: var(--bubble-sub-button-background-color, var(--bubble-icon-background-color, var(--bubble-secondary-background-color, var(--card-background-color, var(--ha-card-background))))) !important;
+    border: none !important;
+    border-radius: var(--bubble-sub-button-border-radius, var(--bubble-border-radius, 18px)) !important;
+    height: 36px !important;
+    width: 36px !important;
+    color: var(--primary-text-color) !important;
+    transition: none !important;
+    overflow: hidden !important;
+}
+
+.bubble-pop-up.popup-style-classic > .bubble-header-container > .bubble-header .bubble-sub-button-container {
+    inset-inline-end: 0;
+    gap: 8px;
+}
+
+.bubble-pop-up.popup-style-classic > .bubble-header-container > .bubble-header .bubble-sub-slider-wrapper:not(.inline) {
+    width: calc(100% - 8px);
+}
+
+.bubble-pop-up.popup-style-classic > .bubble-header-container > .bubble-header .bubble-sub-slider-wrapper.top-aligned {
+    top: calc(50% - (var(--bubble-sub-slider-height, 36px) / 2));
+}
+
+.bubble-pop-up.popup-style-classic > .bubble-header-container > .bubble-header .bubble-icon-container {
+    background-color: transparent !important;
+    margin-inline-start: 0 !important;
+    margin-inline-end: 8px !important;
+    min-width: 36px;
+    min-height: 36px;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--bubble-sub-button-border-radius, var(--bubble-border-radius, 18px));
+}
+
+.bubble-pop-up.popup-style-classic > .bubble-header-container > .bubble-header-actions .bubble-header-action-icon svg {
+    fill: currentColor;
+}
+
+.bubble-pop-up.popup-style-classic > .bubble-header-container > .bubble-header-actions > .bubble-close-button .bubble-header-action-icon svg {
+    width: 20px;
+    height: 20px;
+}
+
+.bubble-pop-up.popup-style-classic > .bubble-header-container > .bubble-header .bubble-content-container::after,
+.bubble-pop-up.popup-style-classic > .bubble-header-container > .bubble-header .bubble-content-container::before {
+    display: none !important;
+}
+
+/* Both styles wear the header of the more info dialog, so both give its
+   sub-buttons a surface of their own. Without this the Home Assistant one left
+   them to their own fallback and they painted nothing at all. */
+.bubble-pop-up.popup-style-classic > .bubble-header-container,
+.bubble-pop-up.popup-style-home-assistant > .bubble-header-container {
+    --bubble-sub-button-background-color: var(--bubble-main-background-color, var(--background-color-2, var(--secondary-background-color)));
+    --bubble-sub-slider-background-color: var(--bubble-main-background-color, var(--background-color-2, var(--secondary-background-color)));
+}
+
+.no-header.popup-mode-adaptive-dialog {
+    --bubble-pop-up-header-overlap: 20px;
+}
+
+.bubble-pop-up.no-header.popup-mode-adaptive-dialog > .bubble-header-container {
+    height: 20px !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+.bubble-pop-up.no-header.popup-mode-adaptive-dialog > .bubble-header-container > * {
+    visibility: hidden !important;
+}
+.bubble-pop-up-background {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    top: 0;
+    left: 0;
+    position: absolute;
+    background-color: var(--bubble-pop-up-main-background-color, var(--bubble-pop-up-background-color, var(--bubble-secondary-background-color, var(--background-color, var(--secondary-background-color)))));
+    border-radius: var(--bubble-pop-up-border-radius, var(--bubble-border-radius, 42px)) var(--bubble-pop-up-border-radius, var(--bubble-border-radius, 42px)) 0 0;
+    border: var(--bubble-pop-up-border, var(--bubble-border, none));
+    box-sizing: border-box;
+    contain: paint;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+}
+
+.bubble-pop-up-container::-webkit-scrollbar {
+    display: none; /* for Chrome, Safari, and Opera */
+}
+
+.is-popup-opened {
+    box-shadow: 0px 0px 50px rgba(0, 0, 0, var(--custom-shadow-opacity));
+}
+
+.bubble-pop-up.is-popup-opened,
+.bubble-pop-up.is-opening {
+    transform: translate3d(0, 0, 0);
+}
+
+.bubble-pop-up.is-opening:not(.has-popup-shadow),
+.bubble-pop-up.is-closing {
+    box-shadow: none !important;
+}
+
+.bubble-pop-up.popup-performance-default.is-opening:not(.editor),
+.bubble-pop-up.popup-performance-default.is-popup-opened:not(.editor),
+.bubble-pop-up.popup-performance-default.is-closing:not(.editor):not(.is-switch-closing) {
+    backdrop-filter: var(--custom-popup-filter);
+    -webkit-backdrop-filter: var(--custom-popup-filter);
+}
+
+.bubble-pop-up.is-closing {
+    transform: translate3d(0, 100%, 0);
+}
+
+.bubble-pop-up.is-closing:not(.is-switch-closing) {
+    background-color: var(--bubble-pop-up-main-background-color, var(--bubble-pop-up-background-color, var(--bubble-secondary-background-color, var(--background-color, var(--secondary-background-color)))));
+}
+
+.bubble-pop-up.is-closing:not(.is-switch-closing) .bubble-pop-up-container {
+    overflow: hidden;
+}
+
+.is-popup-closed { 
+    transform: translate3d(0, 100%, 0);
+    box-shadow: none !important;
+}
+
+@media only screen and (min-width: 600px) {
+    .bubble-pop-up {
+        margin-inline-start: 0 !important;
+        min-width: var(--desktop-width, 540px);
+        max-width: var(--desktop-width, 540px);
+        inset-inline-start: calc(50% - (var(--desktop-width, 540px) / 2));
+    }
+    .bubble-pop-up-container {
+        padding: 18px 18px var(--bubble-pop-up-visible-bottom-padding, 18px) 18px;
+    }
+    .bubble-pop-up:not(.editor):not(.is-standalone-pop-up):not(.popup-mode-fit-content):not(.popup-mode-centered):not(.popup-mode-adaptive-dialog) .bubble-pop-up-container {
+        padding-bottom: calc(140px + var(--bubble-pop-up-safe-area-top) + var(--custom-height-offset-desktop));
+    }
+}
+
+/* Same offset as the base rule, so the inset survives the wider viewports too:
+   a tablet in the companion app has a status bar like a phone does */
+@media only screen and (min-width: 768px) {
+        .bubble-pop-up:not(.editor) {
+            --bubble-pop-up-available-height: calc(100vh - 56px - var(--bubble-pop-up-safe-area-top) - var(--custom-height-offset-desktop));
+            top: calc(56px + var(--bubble-pop-up-safe-area-top) + var(--custom-height-offset-desktop));
+            bottom: 0;
+      inset-inline-start: calc(var(--bubble-pop-up-content-inline-start) / 2 + 50% - (var(--desktop-width, 540px) / 2));
+    }
+    .bubble-pop-up:not(.editor):not(.is-standalone-pop-up):not(.popup-mode-fit-content):not(.popup-mode-centered):not(.popup-mode-adaptive-dialog) {
+        top: auto;
+        bottom: calc(-56px - var(--bubble-pop-up-safe-area-top) - var(--custom-height-offset-desktop));
+    }
+}
+
+.bubble-pop-up.editor {
+    transition: none !important;
+    position: relative !important;
+    top: auto !important;
+    inset-inline-start: 0;
+    bottom: auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    backdrop-filter: none !important;
+    display: flex !important;
+    flex-direction: column !important;
+    transform: none !important;
+    height: auto !important;
+    min-width: auto;
+    margin-inline-start: 0 !important;
+    z-index: 0 !important;
+    contain: none !important;
+}
+
+/* A legacy pop-up held by a grid card takes the grid's #root as its shell, and
+   the grid lays that #root out as a grid, its header and its content in cells
+   of their own. With square cells the grid also puts a square spacer in its
+   ::before, over the geometry of the blur layer and even where Bubble drops
+   that layer, and gives every child a block display. The shell lays out as it
+   does in a stack, open or in the editor, with the gap the #root of a stack
+   gets. Only there, a standalone pop-up keeps the gap of its style. */
+:host(hui-grid-card) #root.bubble-pop-up {
+    display: flex;
+    gap: var(--vertical-stack-card-gap, var(--stack-card-gap, 8px));
+}
+
+:host([square]) #root.bubble-pop-up.editor::before,
+:host([square]) #root.bubble-pop-up.popup-performance-default:not(.editor)::before {
+    content: none;
+}
+
+:host([square]) #root.bubble-pop-up:not(.editor)::before {
+    width: auto;
+    padding-bottom: 0;
+}
+
+:host([square]) #root.bubble-pop-up > .bubble-pop-up-background,
+:host([square]) #root.bubble-pop-up > .bubble-header-container,
+:host([square]) #root.bubble-pop-up > .bubble-pop-up-container {
+    display: flex;
+}
+
+/* Optimize performance during open/close transitions */
+.bubble-pop-up.is-opening .bubble-pop-up-container,
+.bubble-pop-up.is-closing:not(.is-switch-closing) .bubble-pop-up-container {
+    transform: translateZ(0);
+}
+
+.bubble-pop-up.is-popup-opened .bubble-header-container,
+.bubble-pop-up.is-popup-opened .bubble-header-action-button,
+.bubble-pop-up.is-closing .bubble-header-container,
+.bubble-pop-up.is-closing .bubble-header-action-button {
+    transform: translateZ(0);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+}
+
+.bubble-pop-up.is-closing:not(.is-switch-closing) .bubble-header-container,
+.bubble-pop-up.is-closing:not(.is-switch-closing) .bubble-header-action-button {
+    will-change: transform, opacity;
+}
+
+.bubble-pop-up.is-opening .bubble-pop-up-background,
+.bubble-pop-up.is-closing:not(.is-switch-closing) .bubble-pop-up-background {
+    transform: translateZ(0);
+}
+
+.bubble-header-container {
+    display: flex;
+    min-height: 50px;
+    width: 100%;
+    margin: 0;
+    z-index: 3;
+    padding: 18px 18px 22px;
+    position: relative;
+    background: none !important;
+    overflow: visible;
+    align-items: flex-start;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    /* The header sits beside the pop-up's scroller rather than inside it, so
+       the `overscroll-behavior: contain` that keeps the rest of the pop-up to
+       itself does not cover it, and a finger panning up from here reaches the
+       fixed shell without meeting anything that scrolls. The browser then moves
+       the dashboard behind the pop-up. A header has nothing to pan vertically,
+       so that axis is declared closed and the offer is never made.
+
+       It is also the only way to reach a header holding a slider. A horizontal
+       one declares `touch-action: pan-y` so the page can be scrolled past it,
+       and that lets the browser take the gesture on the compositor without ever
+       calling a listener. `pan-x` is left alone, it was already the slider's to
+       refuse. */
+    touch-action: pan-x pinch-zoom;
+}
+
+.bubble-header {
+    display: flex;
+    flex-grow: 1;
+    min-width: 0;
+    margin-inline-end: 14px;
+    color: var(--primary-text-color);
+}
+
+.bubble-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-shrink: 0;
+}
+
+.bubble-name {
+    font-size: 14px;
+    font-weight: heavy;
+}
+
+.bubble-header-action-button {
+    display: flex;
+    position: relative;
+    height: 50px;
+    width: 50px;
+    border: var(--bubble-pop-up-close-button-border, var(--bubble-pop-up-border, var(--bubble-border, none)));
+    border-radius: var(--bubble-pop-up-border-radius, var(--bubble-border-radius, 42px));
+    background: var(--bubble-pop-up-main-background-color, var(--bubble-secondary-background-color, var(--background-color, var(--secondary-background-color))));
+    color: var(--primary-text-color);
+    flex-shrink: 0;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    z-index: 1;
+    transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+    box-sizing: border-box;
+}
+
+.bubble-header-action-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--primary-text-color);
+    line-height: normal;
+}
+
+.bubble-header-action-icon svg {
+    width: 24px;
+    height: 24px;
+    fill: currentColor;
+    display: block;
+}
+
+/* The back arrow points the other way in RTL, like native HA navigation icons */
+.bubble-previous-icon:dir(rtl) svg {
+    transform: scaleX(-1);
+}
+
+.bubble-previous-button {
+    display: none;
+}
+
+.bubble-pop-up.show-previous-button > .bubble-header-container > .bubble-header-actions > .bubble-previous-button {
+    display: flex;
+}
+
+.bubble-pop-up.hide-close-button > .bubble-header-container > .bubble-header-actions > .bubble-close-button {
+    display: none;
+}
+
+.bubble-pop-up.no-header-actions > .bubble-header-container > .bubble-header-actions {
+    display: none;
+}
+
+.bubble-pop-up.no-header-actions > .bubble-header-container > .bubble-header {
+    margin-inline-end: 0;
+}
+
+.bubble-pop-up.close-button-left > .bubble-header-container > .bubble-header-actions {
+    order: -1;
+}
+
+.bubble-pop-up.close-button-left > .bubble-header-container > .bubble-header {
+    margin-inline-end: 0;
+    margin-inline-start: 14px;
+}
+
+.bubble-pop-up.popup-style-classic.close-button-left > .bubble-header-container > .bubble-header {
+    margin-inline-start: 0;
+}
+
+.bubble-pop-up.close-button-left.no-header-actions > .bubble-header-container > .bubble-header {
+    margin-inline-start: 0;
+}
+
+.bubble-button-card-container {
+    background: var(--bubble-pop-up-main-background-color, var(--bubble-secondary-background-color, var(--background-color, var(--secondary-background-color))));
+}
+
+.bubble-pop-up-container.has-placeholder {
+    min-height: 80px;
+    padding-top: 18px !important;
+    padding-bottom: 18px !important;
+    --bubble-pop-up-extra-bottom-space: 0px;
+    height: auto !important;
+    flex: 0 0 auto;
+}
+
+.bubble-editor-placeholder {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 16px;
+    margin-top: 20px;
+    background: var(--bubble-secondary-background-color, var(--card-background-color, var(--ha-card-background)));
+    border-radius: var(--bubble-border-radius, 32px);
+    color: var(--primary-text-color);
+    font-size: 16px;
+    opacity: 0.8;
+    min-height: 56px;
+    box-sizing: border-box;
+    border: 1px dashed var(--divider-color, rgba(127, 127, 127, 0.3));
+    width: 100%;
+}
+
+.no-header .bubble-editor-placeholder {
+    margin-top: 0;
+}
+
+.bubble-editor-placeholder ha-icon {
+    --mdc-icon-size: 24px;
+    color: var(--primary-text-color);
+    opacity: 0.6;
+    flex-shrink: 0;
+}
+
+.bubble-editor-placeholder-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    overflow: hidden;
+}
+
+.bubble-editor-placeholder-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.bubble-editor-placeholder-hash {
+    font-weight: 500;
+    font-size: 14px;
+    color: var(--primary-text-color);
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.bubble-editor-placeholder .bubble-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    padding: 4px 8px;
+    border-radius: 18px;
+    white-space: nowrap;
+    background-color: var(--mdc-text-field-disabled-line-color);
+    font-size: 13px;
+}
+
+.bubble-editor-placeholder-badge {
+    color: var(--warning-color, #ff9800);
+}
+
+.bubble-editor-placeholder-badge ha-icon {
+    --mdc-icon-size: 16px;
+    line-height: 0;
+    color: inherit;
+}
+
+.bubble-editor-placeholder-hint {
+    font-size: 11px;
+    color: var(--secondary-text-color);
+    opacity: 0.7;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.is-standalone-pop-up > .bubble-pop-up-container {
+    --bubble-pop-up-header-gap-reserve: var(--bubble-pop-up-header-gap, 8px);
+    margin-top: calc(-1 * var(--bubble-pop-up-header-overlap, 50px) + var(--bubble-pop-up-header-gap-reserve));
+    padding-top: max(18px, calc(18px + var(--bubble-pop-up-gap, 14px) - var(--bubble-pop-up-header-gap-reserve)));
+}
+
+.bubble-pop-up.editor > .bubble-pop-up-container {
+    padding-bottom: 18px !important;
+    --bubble-pop-up-extra-bottom-space: 0px;
+    mask-image: none;
+    -webkit-mask-image: none;  
+    overflow: hidden;  
+}
+
+.editor .bubble-pop-up-background {
+    width: 100%;
+    height: 100%;
+    left: 0px;
+    top: 0px;
+    z-index: -1;
+    display: flex;
+    position: absolute;
+    background-color: var(--bubble-pop-up-main-background-color, var(--bubble-pop-up-background-color, var(--bubble-secondary-background-color, var(--background-color, var(--secondary-background-color)))));
+    border-radius: var(--bubble-pop-up-border-radius, var(--bubble-border-radius, 42px)) var(--bubble-pop-up-border-radius, var(--bubble-border-radius, 42px)) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    contain: none !important;
+}
+
+.editor * {
+    transition: none !important;
+}
+
+.no-header {
+    --bubble-pop-up-header-overlap: 32px;
+}
+
+.bubble-pop-up.no-header > .bubble-header-container {
+    visibility: visible !important;
+    height: 24px !important;
+    min-height: 24px !important;
+    padding: 0 18px 8px !important;
+    opacity: 1 !important;
+}
+
+.bubble-pop-up.no-header > .bubble-header-container > .bubble-header,
+.bubble-pop-up.no-header > .bubble-header-container > .bubble-header-actions {
+    display: none !important;
+}
+
+.bubble-pop-up.no-header > .bubble-pop-up-container {
+    margin-top: calc(-1 * var(--bubble-pop-up-header-overlap, 24px)) !important;
+    padding-top: max(18px, calc(18px + var(--vertical-stack-card-gap, var(--stack-card-gap, 8px)) - var(--bubble-pop-up-header-overlap, 24px))) !important;
+}
+
+.bubble-pop-up.no-header:not(.editor):not(.is-popup-closed) > .bubble-pop-up-container.is-scrollable {
+    --bubble-pop-up-mask-top-alpha: 0;
+    --bubble-pop-up-mask-bottom-alpha: 0;
+    --bubble-pop-up-mask-top-stop: 18px;
+    --bubble-pop-up-mask-bottom-stop: 16px;
+}
+
+.large .bubble-header-container {
+    min-height: calc( var(--row-height,56px) * var(--row-size,1) + var(--row-gap,8px) * ( var(--row-size,1) - 1 ));
+}
+
+.large .bubble-header-action-button {
+    height: var(--row-height,56px);
+    width: var(--row-height,56px);
+}
+/* Home Assistant style
+   --------------------
+   A copy of the more info dialog, written on its own rather than as a delta on
+   the classic style. Borrowing that style meant inheriting twenty rules nobody
+   had checked against the dialog, and each one was a divergence waiting to be
+   found. Everything below states what Home Assistant states, through the same
+   variable chains, so a theme moves this style as it moves the real dialog.
+
+   Read from: ha-dialog.ts for the width and the radius, ha-bottom-sheet.ts for
+   the sheet and its handle, ha-dialog-header.ts for the whole header,
+   ha-more-info-info.ts for the content padding, semantic.globals.ts for the
+   shadow. The geometry comes with the style: getPopupMode answers
+   adaptive-dialog, so the dialog adapts to the page the way the real one does.
+
+   THE SURFACE
+   =========== */
+.bubble-pop-up.popup-style-home-assistant {
+    --bubble-pop-up-border-radius: var(--ha-dialog-border-radius, var(--ha-border-radius-3xl, 24px));
+    --bubble-pop-up-gap: var(--ha-section-grid-row-gap, 8px);
+    /* A more info dialog stacks its header above its content. Bubble slides the
+       content up under the header by fifty pixels, which is what let the cards
+       show through it. There is nothing behind this header. */
+    --bubble-pop-up-header-overlap: 0px;
+    /* And the shell is a flex column that spaces its children by a card gap.
+       ha-dialog-header and the content it heads sit against each other, so the
+       only distance between them is the padding of the content. */
+    gap: 0;
+}
+
+/* The shadow of the dialog, on a layer of its own so shadow_opacity can fade it.
+   --ha-box-shadow-l bakes its own alphas and differs per theme, so it cannot be
+   multiplied in place: the layer carries it whole and the option is the opacity
+   of the layer. A hundred is the shadow as Home Assistant draws it, zero is
+   none, and everything between fades. Behind the surface, never over it. */
+.bubble-pop-up.popup-style-home-assistant:not(.editor)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    box-shadow: var(--dialog-box-shadow, var(--ha-box-shadow-l, 0 6px 12px -3px rgba(0, 0, 0, 0.12), 0 16px 32px -6px rgba(0, 0, 0, 0.2)));
+    opacity: var(--custom-shadow-opacity, 1);
+    pointer-events: none;
+}
+
+/* And the flat glow Bubble draws for the same option goes, so the two do not
+   stack on top of each other. */
+.bubble-pop-up.popup-style-home-assistant.is-popup-opened {
+    box-shadow: none;
+}
+
+/* No fade at either end. Bubble masks its scroller so the content dissolves
+   into the edges; a more info dialog cuts it clean and puts a shadow under the
+   header instead. */
+.bubble-pop-up.popup-style-home-assistant > .bubble-pop-up-container,
+.bubble-pop-up.popup-style-home-assistant:not(.editor):not(.is-popup-closed) > .bubble-pop-up-container {
+    mask-image: none;
+    -webkit-mask-image: none;
+    /* The content begins under the header and nowhere else. Setting the overlap
+       to zero is not enough: the standalone rule computes its margin as minus
+       the overlap plus a gap reserve, which would leave eight pixels of its own.
+       A more info dialog leaves none, only the padding of its content. */
+    margin-top: 0;
+    padding-inline: var(--ha-space-6, 24px);
+    /* Nothing above the first card: the header already ends where the content
+       begins, and the sides and the bottom are what carry the spacing. */
+    padding-top: 0;
+    padding-bottom: max(var(--safe-area-inset-bottom, 0px), var(--ha-space-6, 24px));
+}
+
+/* THE HEADER
+   ==========
+   ha-dialog-header lays out a navigation icon, the content, then the actions.
+   Bubble carries the close and the back button in one container, which goes
+   first so the close lands where the navigation icon is. */
+.bubble-pop-up.popup-style-home-assistant > .bubble-header-container {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    box-sizing: border-box;
+    padding: 0 var(--ha-space-1, 4px);
+    min-height: 0;
+    gap: 0;
+}
+
+/* The side the close sits on is buttons_position, an option Bubble already has:
+   the style forces it to left rather than reordering anything of its own. */
+.bubble-pop-up.popup-style-home-assistant > .bubble-header-container > .bubble-header-actions {
+    flex: none;
+    gap: 0;
+    min-width: var(--ha-space-2, 8px);
+}
+
+/* close-button-left indents the title by fourteen. ha-dialog-header does not:
+   .header-content starts where the navigation icon ends. */
+.bubble-pop-up.popup-style-home-assistant.close-button-left > .bubble-header-container > .bubble-header {
+    margin-inline-start: 0;
+}
+
+/* .header-content: it is what gives the bar its height, ten above and ten below
+   a row of --ha-space-12, so sixty eight in all. It stays a row rather than
+   becoming a column: the name and the state are laid out by the button card
+   inside it, and turning this into a column stacked them on top of each other. */
+.bubble-pop-up.popup-style-home-assistant > .bubble-header-container > .bubble-header {
+    flex: 1;
+    align-items: center;
+    margin-inline-end: 0;
+    padding: 10px var(--ha-space-1, 4px);
+    min-height: var(--ha-space-12, 48px);
+    min-width: 0;
+    /* .large sizes the button card at one row, fifty six, which made the bar
+       seventy six. The row is resized rather than the height forced, so the
+       layout that carries the name and the state keeps a row it can measure. */
+    --row-height: var(--ha-space-12, 48px);
+}
+
+/* That same rule rounds the card by half a row, which is a pill, and a pill
+   clips the two lines of a title with a state under it. .header-content is a
+   plain box, so the rounding goes rather than following the row. */
+.bubble-pop-up.popup-style-home-assistant > .bubble-header-container > .bubble-header .bubble-container {
+    border-radius: 0;
+}
+
+/* .header-title */
+.bubble-pop-up.popup-style-home-assistant > .bubble-header-container > .bubble-header .bubble-name {
+    font-size: var(--ha-font-size-xl, 20px) !important;
+    font-weight: var(--ha-font-weight-medium, 500) !important;
+    line-height: var(--ha-line-height-condensed, 1.2) !important;
+    color: var(--primary-text-color) !important;
+}
+
+/* The title starts where .header-content does: no indent, and no icon to clear. */
+.bubble-pop-up.popup-style-home-assistant > .bubble-header-container > .bubble-header .name-without-icon,
+.bubble-pop-up.popup-style-home-assistant > .bubble-header-container > .bubble-header .bubble-name-container {
+    margin-inline-start: 0 !important;
+}
+
+.bubble-pop-up.popup-style-home-assistant > .bubble-header-container > .bubble-header .bubble-icon-container {
+    display: var(--bubble-pop-up-home-assistant-icon-display, none) !important;
+}
+
+/* The header of a dialog is a title, not a control: no fill, no ripple, no
+   pointer. */
+.bubble-pop-up.popup-style-home-assistant > .bubble-header-container > .bubble-header .bubble-button-card-container {
+    background: none !important;
+    box-shadow: none !important;
+    cursor: default !important;
+}
+
+.bubble-pop-up.popup-style-home-assistant > .bubble-header-container > .bubble-header .bubble-background,
+.bubble-pop-up.popup-style-home-assistant > .bubble-header-container > .bubble-header .bubble-button-card-container > ha-ripple {
+    display: none !important;
+}
+
+.bubble-pop-up.popup-style-home-assistant > .bubble-header-container > .bubble-header .bubble-content-container::after,
+.bubble-pop-up.popup-style-home-assistant > .bubble-header-container > .bubble-header .bubble-content-container::before {
+    display: none !important;
+}
+
+/* ha-icon-button: a --ha-space-12 square, no background, no pill, plain text. */
+.bubble-pop-up.popup-style-home-assistant > .bubble-header-container > .bubble-header-actions > .bubble-header-action-button {
+    background-color: transparent !important;
+    border: none !important;
+    width: var(--ha-space-12, 48px) !important;
+    height: var(--ha-space-12, 48px) !important;
+    border-radius: var(--ha-border-radius-circle, 50%) !important;
+    color: var(--primary-text-color) !important;
+    overflow: hidden !important;
+}
+
+.bubble-pop-up.popup-style-home-assistant > .bubble-header-container > .bubble-header-actions .bubble-header-action-icon svg {
+    width: var(--ha-space-6, 24px);
+    height: var(--ha-space-6, 24px);
+    fill: currentColor;
+}
+
+/* The shadow it fades in under the header once the content has left the top:
+   .fade-top, eight pixels of gradient at 0.08 alpha over 0.18s. It rides on the
+   header rather than inside the scroller so it cannot scroll away with it. */
+.bubble-pop-up.popup-style-home-assistant > .bubble-header-container::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: 100%;
+    height: var(--ha-space-2, 8px);
+    background: linear-gradient(rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0));
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease-in-out;
+    z-index: 4;
+}
+
+.bubble-pop-up.popup-style-home-assistant.is-scrolled > .bubble-header-container::after {
+    opacity: 1;
+}
+
+/* WITH NO HEADER
+   ==============
+   The strip the header leaves behind is twenty four tall and exists to carry the
+   drag handle. Pulling the content over it only made the handle float above the
+   cards, so the strip goes instead: the scroller is then the only child of the
+   shell, its top is the top of the sheet, the content scrolls all the way up,
+   and what holds the first card down is a padding, the same one the sides use.
+   The handle and the scroll shadow both live on that strip and go with it. */
+.bubble-pop-up.popup-style-home-assistant.no-header > .bubble-header-container {
+    display: none !important;
+}
+
+.bubble-pop-up.popup-style-home-assistant.no-header > .bubble-pop-up-container {
+    margin-top: 0 !important;
+    padding-top: var(--ha-space-6, 24px) !important;
+}
+
+/* Everything else between the header and the content is already zero for this
+   style, so the twenty pixels the placeholder keeps to clear a header the
+   content slides under are twenty pixels of nothing here. */
+.bubble-pop-up.popup-style-home-assistant .bubble-editor-placeholder {
+    margin-top: 0;
+}
+
+/* ha-dialog-header widens the bar once there is room, at its own breakpoint. */
+@media all and (min-width: 450px) and (min-height: 500px) {
+    .bubble-pop-up.popup-style-home-assistant > .bubble-header-container {
+        padding-inline: var(--ha-space-2, 8px);
+    }
+}
+
+/* THE TWO SHAPES
+   ==============
+   A sheet below the breakpoint of ha-adaptive-dialog, a dialog above it. */
+@media (max-width: 870px), (max-height: 500px) {
+    .bubble-pop-up.popup-style-home-assistant {
+        --bubble-pop-up-border-radius: var(--ha-bottom-sheet-border-radius, var(--ha-dialog-border-radius, var(--ha-border-radius-2xl, 20px)));
+        /* --ha-bottom-sheet-height, from the :host of ha-more-info-dialog. The
+           sheet leaves the taller of the top inset and forty eight above itself,
+           where Bubble leaves a header height plus that inset. The mode already
+           anchors it to the bottom and reads this variable as the most it can
+           take. The vh line is the fallback the dvh one replaces where dvh is
+           understood, the way Home Assistant writes it. */
+        --bubble-pop-up-available-height: calc(100vh - max(var(--bubble-pop-up-safe-area-top), 48px) - var(--custom-height-offset-mobile));
+        --bubble-pop-up-available-height: calc(100dvh - max(var(--bubble-pop-up-safe-area-top), 48px) - var(--custom-height-offset-mobile));
+    }
+
+    /* And the sheet takes that height whatever it holds. ha-more-info-dialog
+       sets the height of its sheet and not only its maximum, so the close
+       button and the content stay where they are from one opening to the next.
+       A pop-up asking for adaptive-dialog by name does not get the class, and
+       keeps a sheet that follows its content. */
+    .bubble-pop-up.popup-style-home-assistant.popup-mode-full-height-sheet:not(.editor) {
+        height: var(--bubble-pop-up-available-height);
+    }
+
+    /* A sheet spans the whole width. Bubble narrows its pop-up into a centred
+       column from 600px, which falls inside the range where Home Assistant is
+       still full bleed, so that block is undone up to its own breakpoint. */
+    .bubble-pop-up.popup-style-home-assistant:not(.editor) {
+        width: 100% !important;
+        max-width: 100% !important;
+        inset-inline-start: 0 !important;
+        margin-inline-start: 0 !important;
+    }
+
+    /* .handle-wrapper .handle::after, only on the shape that has one. */
+    .bubble-pop-up.popup-style-home-assistant:not(.editor) > .bubble-header-container::before {
+        content: "";
+        display: block;
+        position: absolute;
+        top: 6px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 40px;
+        height: 4px;
+        border-radius: var(--ha-border-radius-md, 8px);
+        background-color: var(--ha-bottom-sheet-handle-color, var(--divider-color));
+        pointer-events: none;
+        z-index: 4;
+    }
+}
+
+/* Above it, a dialog centred on the page rather than on the dashboard:
+   wa-dialog sits at inset 0 with margin auto and knows nothing of the sidebar.
+   The block this overrides is written with !important, so this one is too. */
+@media only screen and (min-width: 871px) and (min-height: 501px) {
+    .bubble-pop-up.popup-style-home-assistant:not(.editor) {
+        inset-inline-start: 0 !important;
+        /* And pinned near the top rather than centred on the viewport.
+           haStyleDialogFixedTop does that on purpose, its own comment saying it
+           keeps the dialog from jumping when its content changes size, with
+           --ha-space-10 above it and --ha-space-2 below. Bubble centres its own,
+           which is what made this one shorter and sitting too low.
+           --custom-height-offset-desktop still shortens it, the way it does for
+           every other pop-up in this mode. */
+        top: var(--ha-space-10, 40px) !important;
+        bottom: auto !important;
+        max-height: calc(100svh - var(--ha-space-10, 40px) - var(--ha-space-2, 8px) - var(--safe-area-inset-y, 0px) - 2 * var(--custom-height-offset-desktop, 0px)) !important;
+    }
+}

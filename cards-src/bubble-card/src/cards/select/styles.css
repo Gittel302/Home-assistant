@@ -1,0 +1,8 @@
+.bubble-container {
+    overflow: inherit;
+    transition: border 0.3s ease;
+}
+
+.bubble-background {
+    cursor: pointer;
+}

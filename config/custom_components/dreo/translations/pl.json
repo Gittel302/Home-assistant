@@ -1,0 +1,461 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Wprowadź nazwę użytkownika i hasło Dreo",
+        "data": {
+          "username": "Adres e-mail",
+          "password": "Hasło",
+          "region": "Region"
+        },
+        "data_description": {
+          "region": "Wybierz region chmury Dreo dla swojego konta. Automatyczne wykrywanie działa dla większości użytkowników."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Wprowadź nowe hasło do konta Dreo",
+        "data": {
+          "password": "Hasło"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Uwierzytelnianie nie powiodło się.",
+      "cannot_connect": "Nie udało się połączyć z Dreo."
+    },
+    "abort": {
+      "single_instance_allowed": "Dozwolona jest tylko jedna instancja.",
+      "already_configured": "To konto jest już skonfigurowane.",
+      "reauth_successful": "Ponowne uwierzytelnienie zakończyło się pomyślnie."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opcje Dreo",
+        "data": {
+          "auto_reconnect": "Automatycznie połącz ponownie, gdy połączenie websocket zostanie przerwane."
+        }
+      }
+    }
+  },
+  "services": {
+    "set_rgbic_segments": {
+      "name": "Ustaw kolory segmentów RGBIC",
+      "description": "Ustawia kolory segmentów zgodnie z kolejnością w katalogu zgodnego oczyszczacza Dreo 530S.",
+      "fields": {
+        "device_id": {"name": "Urządzenie", "description": "Wybierz zgodny oczyszczacz Dreo 530S."},
+        "colors": {"name": "Kolory segmentów", "description": "Wprowadź kolor #RRGGBB dla każdego segmentu w kolejności katalogu."}
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "water_empty": {
+        "name": "Brak wody",
+        "state": {
+          "off": "OK",
+          "on": "Pusty"
+        }
+      },
+      "fixed_conf_settle_pending": {
+        "name": "Oczekiwanie na stabilizację kąta",
+        "state": {
+          "off": "Bezczynny",
+          "on": "Oczekuje"
+        }
+      },
+      "heating": {
+        "name": "Grzanie",
+        "state": {
+          "off": "Bezczynny",
+          "on": "Grzeje"
+        }
+      },
+      "main_power": {
+        "name": "Zasilanie główne"
+      },
+      "heater_fault": {
+        "name": "Problem",
+        "state": {
+          "off": "OK",
+          "on": "Usterka"
+        }
+      }
+    },
+    "fan": {
+      "fan": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "normal": "Normalny",
+              "natural": "Naturalny",
+              "sleep": "Sen",
+              "auto": "Auto",
+              "turbo": "Turbo",
+              "reverse": "Wstecz",
+              "custom": "Niestandardowy",
+              "low": "Niski",
+              "medium": "Średni",
+              "high": "Wysoki"
+            }
+          }
+        }
+      },
+      "fan_speed": {
+        "name": "Prędkość wentylatora",
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "low": "Niski",
+              "medium": "Średni",
+              "high": "Wysoki"
+            }
+          }
+        }
+      }
+    },
+    "climate": {
+      "air_conditioner": {
+        "name": "Klimatyzator"
+      },
+      "heater": {
+        "name": "Grzejnik",
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "eco": "Eko",
+              "h1": "H1",
+              "h2": "H2",
+              "h3": "H3",
+              "h4": "H4",
+              "h5": "H5",
+              "none": "Brak",
+              "natural": "Naturalny",
+              "sleep": "Sen",
+              "auto": "Auto"
+            }
+          },
+          "swing_mode": {
+            "state": {
+              "off": "Wyłączone",
+              "on": "Włączone",
+              "oscillate": "Oscylacja",
+              "30": "30°",
+              "60": "60°",
+              "90": "90°",
+              "120": "120°",
+              "horizontal": "Poziomo",
+              "vertical": "Pionowo",
+              "both": "Obie osie"
+            }
+          }
+        }
+      }
+    },
+    "switch": {
+      "fan_reverse": {
+        "name": "Odwrócone obroty łopatek"
+      },
+      "flip_backward": {
+        "name": "Obrót do tyłu"
+      },
+      "misoperation_correction": {
+        "name": "Korekcja błędnej pozycji"
+      },
+      "osc_reset_on_power_off": {
+        "name": "Reset oscylacji po wyłączeniu"
+      },
+      "horizontally_oscillating": {
+        "name": "Oscylacja pozioma"
+      },
+      "vertically_oscillating": {
+        "name": "Oscylacja pionowa"
+      },
+      "display_auto_off": {
+        "name": "Automatyczne wyłączanie wyświetlacza"
+      },
+      "ambient_light": {
+        "name": "Światło otoczenia"
+      },
+      "panel_sound": {
+        "name": "Dźwięk panelu"
+      },
+      "mist": {
+        "name": "Zamgławianie"
+      },
+      "adaptive_brightness": {
+        "name": "Adaptacyjna jasność"
+      },
+      "mute_on": {
+        "name": "Wyciszenie panelu"
+      },
+      "oscon": {
+        "name": "Oscylacja"
+      },
+      "ptcon": {
+        "name": "PTC"
+      },
+      "airflow_360": {
+        "name": "Nawiew 360°"
+      },
+      "window_detection": {
+        "name": "Wykrywanie otwartego okna"
+      },
+      "childlockon": {
+        "name": "Blokada rodzicielska"
+      },
+      "locatemeon": {
+        "name": "Czujnik obecności"
+      },
+      "light": {
+        "name": "Światło"
+      },
+      "humidify": {
+        "name": "Nawilżanie"
+      },
+      "warm_mist": {
+        "name": "Ciepła mgiełka"
+      },
+      "display_light": {
+        "name": "Podświetlenie wyświetlacza"
+      },
+      "auto_mode": {
+        "name": "Automatyczne włączanie"
+      },
+      "scheon": {
+        "name": "Harmonogram"
+      },
+      "follow_me": {
+        "name": "Podążaj za mną"
+      },
+      "purifyon": {
+        "name": "Oczyszczanie"
+      }
+    },
+    "sensor": {
+      "temperature": {
+        "name": "Temperatura"
+      },
+      "people_detected": {
+        "name": "Wykryte osoby"
+      },
+      "follow_me_angle": {
+        "name": "Kąt śledzenia"
+      },
+      "humidity": {
+        "name": "Wilgotność"
+      },
+      "use_hours": {
+        "name": "Użycie od czyszczenia"
+      },
+      "reach_target_temp": {
+        "name": "Osiągnięto temperaturę docelową",
+        "state": {
+          "yes": "Tak",
+          "no": "Nie"
+        }
+      },
+      "status": {
+        "name": "Status",
+        "state": {
+          "standby": "Czuwanie",
+          "ckcfm": "Konfigurowanie",
+          "cooking": "Gotowanie",
+          "off": "Wyłączony",
+          "ckpause": "Pauza",
+          "ckcomplete": "Zakończono"
+        }
+      },
+      "cook_end_time": {
+        "name": "Koniec gotowania"
+      },
+      "pm25": {
+        "name": "PM2.5"
+      },
+      "air_quality_level": {
+        "name": "Poziom jakości powietrza"
+      },
+      "water": {
+        "name": "Poziom wody",
+        "state": {
+          "ok": "OK",
+          "empty": "Pusty"
+        }
+      },
+      "energy": {
+        "name": "Energia"
+      },
+      "use_hours_hm": {
+        "name": "Użycie od czyszczenia"
+      },
+      "filter_life": {
+        "name": "Żywotność filtra"
+      },
+      "water_level_percent": {
+        "name": "Poziom wody w procentach"
+      },
+      "filter_active": {
+        "name": "Filtr aktywny",
+        "state": {
+          "active": "aktywny",
+          "inactive": "nieaktywny"
+        }
+      },
+      "target_humidity_reached": {
+        "name": "Osiągnięto docelową wilgotność",
+        "state": {
+          "yes": "Tak",
+          "no": "Nie"
+        }
+      },
+      "heater_fault": {
+        "name": "Usterka",
+        "state": {
+          "ok": "OK",
+          "tip_over": "Przewrócenie (P4)",
+          "other": "Inna usterka"
+        }
+      }
+    },
+    "number": {
+      "fixed_conf_settle_seconds": {
+        "name": "Opóźnienie stabilizacji kąta"
+      },
+      "horizontal_angle": {
+        "name": "Kąt poziomy"
+      },
+      "vertical_angle": {
+        "name": "Kąt pionowy"
+      },
+      "horizontal_osc_angle_left": {
+        "name": "Lewy kąt oscylacji poziomej"
+      },
+      "horizontal_osc_angle_right": {
+        "name": "Prawy kąt oscylacji poziomej"
+      },
+      "vertical_osc_angle_top": {
+        "name": "Górny kąt oscylacji pionowej"
+      },
+      "vertical_osc_angle_bottom": {
+        "name": "Dolny kąt oscylacji pionowej"
+      },
+      "osc_angle": {
+        "name": "Kąt oscylacji"
+      },
+      "horizontal_oscillation_angle": {
+        "name": "Kąt oscylacji poziomej"
+      },
+      "vertical_oscillation_angle": {
+        "name": "Kąt oscylacji pionowej"
+      },
+      "target_humidity": {
+        "name": "Docelowa wilgotność"
+      },
+      "fog_level": {
+        "name": "Poziom mgły"
+      },
+      "sleep_target_humidity": {
+        "name": "Docelowa wilgotność (tryb snu)"
+      },
+      "ambient_light_threshold_low": {
+        "name": "Dolny próg wilgotności światła otoczenia"
+      },
+      "ambient_light_threshold_high": {
+        "name": "Górny próg wilgotności światła otoczenia"
+      },
+      "ambient_light_level": {
+        "name": "Poziom światła otoczenia"
+      },
+      "temperature_offset": {
+        "name": "Przesunięcie temperatury"
+      },
+      "timer_on": {
+        "name": "Timer włączenia"
+      },
+      "timer_off": {
+        "name": "Timer wyłączenia"
+      }
+    },
+    "select": {
+      "mist_level": {
+        "name": "Poziom mgły",
+        "state": {
+          "low": "Niski",
+          "medium": "Średni",
+          "high": "Wysoki"
+        }
+      },
+      "ambient_light_mode": {
+        "name": "Tryb światła otoczenia",
+        "state": {
+          "humidity": "Wilgotność",
+          "color": "Kolor",
+          "breath": "Oddychać",
+          "cycle": "cyklicznie"
+        }
+      },
+      "three_d_angle_preset": {
+        "name": "Ustawienie kąta 3D"
+      },
+      "display_mode": {
+        "name": "Tryb wyświetlacza",
+        "state": {
+          "off": "Wyłączony",
+          "on": "Włączony",
+          "auto": "Automatyczny"
+        }
+      },
+      "rgb_effect_speed": {
+        "name": "Prędkość efektu RGB",
+        "state": {
+          "low": "Niska",
+          "medium": "Średnia",
+          "high": "Wysoka"
+        }
+      },
+      "sensor_light_theme": {
+        "name": "Motyw światła czujnika",
+        "state": {
+          "purple_pink": "Fioletowy/Różowy",
+          "blue_green": "Niebieski/Zielony",
+          "green_blue": "Zielony/Niebieski",
+          "orange_yellow": "Pomarańczowy/Żółty"
+        }
+      },
+      "horizontal_oscillation_angle": {
+        "name": "Kąt oscylacji poziomej",
+        "state": {
+          "30": "30°",
+          "60": "60°",
+          "90": "90°"
+        }
+      },
+      "vertical_oscillation_angle": {
+        "name": "Kąt oscylacji pionowej",
+        "state": {
+          "30": "30°",
+          "60": "60°"
+        }
+      }
+    },
+    "light": {
+      "light": {
+        "name": "Światło"
+      },
+      "rgb_light": {
+        "name": "Światło RGB",
+        "state_attributes": {
+          "effect": {
+            "state": {
+              "indicator": "Wskaźnik"
+            }
+          }
+        }
+      },
+      "ambient_light": {
+        "name": "Światło otoczenia"
+      }
+    }
+  }
+}

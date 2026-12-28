@@ -1,0 +1,873 @@
+/* Wyze Bridge WebUI
+   Dark by default, light when the OS asks for it or the ◐ button is
+   used (persisted in localStorage as wb-theme). Everything is driven
+   by the tokens below; no external fonts or scripts. */
+:root {
+    color-scheme: dark;
+    --bg: #0e1118;
+    --bg-elev: #141925;
+    --bg-card: #171d2b;
+    --bg-hover: #1d2535;
+    --text: #e8ebf1;
+    --text-dim: #8d97a9;
+    --accent: #223055;
+    --accent-bright: #7aa7ff;
+    --success: #35c76f;
+    --warning: #f2b23c;
+    --error: #ff5c5c;
+    --border: #263044;
+    --ring: rgba(122, 167, 255, 0.45);
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    --radius: 12px;
+    --radius-sm: 6px;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+        color-scheme: light;
+        --bg: #f3f5f9;
+        --bg-elev: #ffffff;
+        --bg-card: #ffffff;
+        --bg-hover: #f0f3f8;
+        --text: #182030;
+        --text-dim: #5d6879;
+        --accent: #e9eef8;
+        --accent-bright: #2f6bff;
+        --success: #1f9d55;
+        --warning: #d98a00;
+        --error: #d93636;
+        --border: #dde3ee;
+        --ring: rgba(47, 107, 255, 0.35);
+        --shadow: 0 6px 18px rgba(20, 30, 50, 0.08);
+    }
+}
+:root[data-theme="light"] {
+    color-scheme: light;
+    --bg: #f3f5f9;
+    --bg-elev: #ffffff;
+    --bg-card: #ffffff;
+    --bg-hover: #f0f3f8;
+    --text: #182030;
+    --text-dim: #5d6879;
+    --accent: #e9eef8;
+    --accent-bright: #2f6bff;
+    --success: #1f9d55;
+    --warning: #d98a00;
+    --error: #d93636;
+    --border: #dde3ee;
+    --ring: rgba(47, 107, 255, 0.35);
+    --shadow: 0 6px 18px rgba(20, 30, 50, 0.08);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--accent-bright); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code { font-family: var(--mono); font-size: 0.85em; }
+
+button { font-family: inherit; }
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+/* ── Header ─────────────────────────────────────────────────────── */
+header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+    padding: 0.7rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+header h1 { font-size: 1.15rem; font-weight: 650; letter-spacing: -0.01em; }
+header .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: inherit;
+}
+header .brand:hover { text-decoration: none; }
+header .brand svg { width: 26px; height: 26px; color: var(--accent-bright); flex: none; }
+header .version {
+    font-size: 0.7rem;
+    font-weight: 500;
+    color: var(--text-dim);
+    background: var(--accent);
+    padding: 0.1rem 0.5rem;
+    border-radius: 999px;
+}
+header .back { color: var(--text-dim); font-size: 0.9rem; }
+header .back:hover { color: var(--text); text-decoration: none; }
+
+/* Summary chips: camera count, live, no video, ignored. app.js keeps
+   them current from the badges on the page. */
+.chips { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.chip {
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    background: var(--accent);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 0.2rem 0.65rem;
+    white-space: nowrap;
+}
+.chip b { color: var(--text); font-weight: 650; margin-right: 0.2rem; }
+.chip.live b { color: var(--success); }
+.chip.warn b { color: var(--warning); }
+.chip.zero { opacity: 0.55; }
+
+.search { margin-left: auto; }
+.search input {
+    width: 190px;
+    max-width: 50vw;
+    padding: 0.4rem 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.85rem;
+}
+.search input::placeholder { color: var(--text-dim); }
+
+header .header-nav {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+}
+header .header-nav a {
+    color: var(--text-dim);
+    padding: 0.35rem 0.6rem;
+    border-radius: var(--radius-sm);
+}
+header .header-nav a:hover { color: var(--text); background: var(--bg-hover); text-decoration: none; }
+header .discover-btn,
+header .lock-btn,
+header .tiles-btn,
+header .theme-btn {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 0.35rem 0.75rem;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: 0.85rem;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+header .theme-btn { padding: 0.35rem 0.5rem; display: inline-flex; align-items: center; }
+header .theme-btn svg { display: block; }
+header .discover-btn:hover:not(:disabled),
+header .lock-btn:hover:not(:disabled),
+header .tiles-btn:hover,
+header .theme-btn:hover { background: var(--bg-hover); border-color: var(--accent-bright); }
+header .discover-btn:disabled,
+header .lock-btn:disabled { opacity: 0.6; cursor: default; }
+header .lock-btn[data-locked="false"] { border-color: var(--accent-bright); color: var(--accent-bright); }
+
+main { padding: 1.5rem; max-width: 1600px; margin: 0 auto; }
+
+/* ── Camera grid ────────────────────────────────────────────────── */
+.camera-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--tile-min, 300px)), 1fr));
+    gap: 1.25rem;
+}
+/* The tile size button. */
+:root[data-tiles="medium"] { --tile-min: 420px; }
+:root[data-tiles="large"] { --tile-min: 600px; }
+
+.camera-card {
+    position: relative;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+.camera-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); border-color: var(--accent-bright); }
+.camera-card[hidden] { display: none; }
+
+.camera-preview {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: #000;
+    overflow: hidden;
+}
+.camera-preview video-rtc,
+.camera-preview img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+/* Overlay link above the player so a click anywhere on the preview
+   opens the detail page; the badges and the drag handle sit above it. */
+.camera-preview-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+}
+
+/* Only a tile with no video shows its Reconnect button. */
+.reconnect-btn {
+    display: none;
+    position: absolute;
+    bottom: 0.6rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 4;
+    padding: 0.4rem 0.9rem;
+    border: 1px solid var(--warning);
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.7);
+    color: #fff;
+    font-size: 0.8rem;
+    font-weight: 650;
+    cursor: pointer;
+}
+.play-btn {
+    display: none;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 4;
+    padding: 0.5rem 1.1rem;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.7);
+    color: #fff;
+    font-size: 0.9rem;
+    font-weight: 650;
+    cursor: pointer;
+}
+.play-btn:hover { background: #fff; color: #000; }
+.camera-card[data-state="streaming"] .play-btn { display: block; }
+.reconnect-btn:hover { background: var(--warning); color: #1a1407; }
+.reconnect-btn:disabled { opacity: 0.6; cursor: wait; }
+.camera-preview:has(.video-badge.no_video) .reconnect-btn,
+.camera-preview:has(.state-badge.error) .reconnect-btn,
+.camera-preview:has(.state-badge.offline) .reconnect-btn { display: block; }
+
+/* Badges. State (right) is what go2rtc accepted; video (left) is
+   whether frames are actually arriving. */
+.state-badge,
+.video-badge {
+    position: absolute;
+    top: 0.55rem;
+    z-index: 3;
+    padding: 0.18rem 0.55rem;
+    border-radius: 999px;
+    font-size: 0.68rem;
+    font-weight: 650;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    line-height: 1.2;
+    backdrop-filter: blur(6px);
+    pointer-events: none;
+}
+.state-badge { right: 0.55rem; }
+.video-badge { left: 0.55rem; }
+.state-badge.streaming { background: rgba(53, 199, 111, 0.18); color: var(--success); border: 1px solid rgba(53, 199, 111, 0.5); }
+.state-badge.connecting,
+.state-badge.discovering { background: rgba(122, 167, 255, 0.18); color: var(--accent-bright); border: 1px solid rgba(122, 167, 255, 0.5); }
+.state-badge.offline { background: rgba(141, 151, 169, 0.18); color: var(--text-dim); border: 1px solid rgba(141, 151, 169, 0.5); }
+.state-badge.error { background: rgba(255, 92, 92, 0.18); color: var(--error); border: 1px solid rgba(255, 92, 92, 0.5); }
+/* Streaming on paper, but the bridge knows no video is arriving.
+   Overrides .streaming above, so it has to follow it. */
+.state-badge.streaming.degraded { background: rgba(240, 173, 78, 0.18); color: var(--warning); border: 1px solid rgba(240, 173, 78, 0.55); }
+
+.video-badge::before {
+    content: "";
+    display: inline-block;
+    width: 0.45em;
+    height: 0.45em;
+    border-radius: 50%;
+    background: currentColor;
+    margin-right: 0.4em;
+    vertical-align: 0.08em;
+}
+.video-badge.unknown, .video-badge:empty { display: none; }
+.video-badge.live { background: rgba(0, 0, 0, 0.55); color: var(--success); pointer-events: auto; }
+.video-badge.live::before { box-shadow: 0 0 0 0 currentColor; animation: live-pulse 2s ease-out infinite; }
+.video-badge.idle { background: rgba(0, 0, 0, 0.55); color: #c6cdd8; pointer-events: auto; }
+.video-badge.no_video { background: var(--warning); color: #1a1407; pointer-events: auto; }
+@keyframes live-pulse {
+    0% { box-shadow: 0 0 0 0 rgba(53, 199, 111, 0.6); }
+    100% { box-shadow: 0 0 0 6px rgba(53, 199, 111, 0); }
+}
+/* A healthy tile (streaming, video live) hides its badges until hover;
+   any other state shows them. */
+.camera-preview .state-badge,
+.camera-preview .video-badge { transition: opacity 0.2s; }
+.camera-preview:has(.state-badge.streaming:not(.degraded)):has(.video-badge.live):not(:hover) .state-badge,
+.camera-preview:has(.state-badge.streaming:not(.degraded)):has(.video-badge.live):not(:hover) .video-badge { opacity: 0; }
+
+.camera-meta .state-badge,
+.camera-meta .video-badge { position: static; display: inline-block; backdrop-filter: none; pointer-events: auto; }
+.camera-meta .video-badge { margin-left: 0.4rem; }
+
+.camera-info { padding: 0.8rem 1rem 0.4rem; color: inherit; }
+.camera-info:hover { text-decoration: none; }
+.camera-info h3 { font-size: 1rem; font-weight: 650; margin-bottom: 0.15rem; }
+.camera-info p { font-size: 0.78rem; color: var(--text-dim); }
+.camera-info .cam-ip { font-family: var(--mono); }
+
+/* Action bar: copy pills on the left, icon buttons on the right. */
+.camera-links {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 0.75rem 0.75rem;
+    margin-top: auto;
+}
+.camera-links .copy-btn,
+.camera-links .snap-btn,
+.camera-links .record-btn,
+.camera-links .ignore-btn {
+    font-size: 0.72rem;
+    line-height: 1;
+    padding: 0.4rem 0.6rem;
+    background: var(--accent);
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    color: var(--text-dim);
+    cursor: pointer;
+    transition: background 0.12s ease, color 0.12s ease;
+}
+.camera-links .copy-btn { font-weight: 650; letter-spacing: 0.03em; }
+.camera-links .copy-btn:hover,
+.camera-links .snap-btn:hover,
+.camera-links .record-btn:hover,
+.camera-links .ignore-btn:hover { color: var(--text); background: var(--bg-hover); border-color: var(--border); }
+.camera-links .copy-btn.copied,
+.camera-links .snap-btn.snapped { background: var(--success); color: #fff; }
+.camera-links .snap-btn { margin-left: auto; }
+.camera-links .snap-btn,
+.camera-links .record-btn,
+.camera-links .ignore-btn { font-size: 0.9rem; padding: 0.3rem 0.5rem; }
+.camera-links .ignore-btn:hover { background: var(--error); color: #fff; }
+.snap-btn:disabled, .ignore-btn:disabled { opacity: 0.6; cursor: wait; }
+
+/* Record button: the `.on` modifier (set by app.js) goes red and
+   pulses so an active recording is unmissable anywhere on the page. */
+.record-btn.on {
+    background: var(--error) !important;
+    color: #fff !important;
+    border-color: transparent !important;
+    animation: record-pulse 2s ease-in-out infinite;
+}
+@keyframes record-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.65; }
+}
+
+/* Tile arrangement. The handle only exists while the grid is in
+   arranging mode; a locked grid has nothing to grab, so a stray touch
+   on a phone can't reorder anything. */
+.drag-handle { display: none; }
+.camera-grid.arranging .drag-handle {
+    display: block;
+    position: absolute;
+    top: 0.4rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 5; /* above the preview overlay link and the badges */
+    padding: 0 0.55rem;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.6);
+    color: #fff;
+    font-size: 1.1rem;
+    line-height: 1.5;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+}
+.camera-grid.arranging .camera-card { outline: 1px dashed var(--border); outline-offset: 3px; }
+
+/* Rotate button: sits just right of the handle, also only while
+   arranging, so the badges keep their corners. */
+.rotate-btn { display: none; }
+.camera-grid.arranging .rotate-btn {
+    display: block;
+    position: absolute;
+    top: 0.4rem;
+    left: calc(50% + 1.5rem);
+    z-index: 5;
+    padding: 0.1rem 0.5rem;
+    border: none;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.6);
+    color: #fff;
+    font-size: 1rem;
+    line-height: 1.5;
+    cursor: pointer;
+}
+.camera-grid.arranging .rotate-btn:hover { background: var(--accent-bright); }
+
+/* View rotation, of the picture only: the stream is not touched. For a
+   quarter turn, the player is as wide as the box is high and as high as
+   the box is wide, so a picture of any shape fills the height of the box. */
+.camera-preview[data-rot="180"] video-rtc, .camera-preview[data-rot="180"] img,
+.player-container[data-rot="180"] video-rtc { transform: rotate(180deg); }
+.camera-preview:is([data-rot="90"], [data-rot="270"]),
+.player-container:is([data-rot="90"], [data-rot="270"]) { position: relative; container-type: size; }
+:is(.camera-preview, .player-container):is([data-rot="90"], [data-rot="270"]) > :is(video-rtc, img) {
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: 100cqh;
+    height: 100cqw;
+    object-fit: contain;
+    transform: translate(-50%, -50%) rotate(90deg);
+}
+:is(.camera-preview, .player-container)[data-rot="270"] > :is(video-rtc, img) { transform: translate(-50%, -50%) rotate(270deg); }
+/* One lens of a camera that sends two pictures, one above the other: the
+   player has the full picture, and the box shows the top or bottom half.
+   The box turns, not the player. */
+.lens { position: absolute; inset: 0; overflow: hidden; }
+.player-container:has(.lens) { position: relative; }
+.camera-preview .lens video-rtc, .camera-preview .lens img, .player-container .lens video-rtc {
+    position: absolute;
+    inset: 0 0 auto;
+    width: 100%;
+    height: 200%;
+    transform: none;
+}
+.camera-preview .lens[data-lens="2"] video-rtc, .camera-preview .lens[data-lens="2"] img,
+.player-container .lens[data-lens="2"] video-rtc { top: -100%; }
+[data-rot="90"] > .lens { transform: rotate(90deg) scale(0.5625); }
+[data-rot="180"] > .lens { transform: rotate(180deg); }
+[data-rot="270"] > .lens { transform: rotate(270deg) scale(0.5625); }
+.camera-card.dragging { opacity: 0.5; outline: 2px dashed var(--accent-bright); }
+
+.no-cameras {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 3rem;
+    color: var(--text-dim);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+}
+
+/* ── Ignored cameras strip ──────────────────────────────────────── */
+.ignored { margin-top: 2rem; color: var(--text-dim); }
+.ignored summary {
+    cursor: pointer;
+    font-size: 0.95rem;
+    font-weight: 650;
+    color: var(--text);
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+.ignored summary::-webkit-details-marker { display: none; }
+.ignored summary::before { content: "▸"; color: var(--text-dim); transition: transform 0.15s ease; }
+.ignored[open] summary::before { transform: rotate(90deg); }
+.ignored summary small { font-weight: normal; color: var(--text-dim); }
+.ignored table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 0.85rem;
+    margin-top: 0.6rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+.ignored th, .ignored td { text-align: left; padding: 0.5rem 0.8rem; border-bottom: 1px solid var(--border); }
+.ignored tr:last-child td { border-bottom: none; }
+.ignored th { font-weight: 600; color: var(--text); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.ignored .restore-btn {
+    font-size: 0.75rem;
+    padding: 0.3rem 0.7rem;
+    background: var(--accent);
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    cursor: pointer;
+}
+.ignored .restore-btn:hover:not(:disabled) { background: var(--success); color: #fff; }
+.ignored .restore-btn:disabled { opacity: 0.6; cursor: wait; }
+
+/* ── Camera detail ──────────────────────────────────────────────── */
+.camera-detail {
+    display: grid;
+    grid-template-columns: 1fr 360px;
+    gap: 1.5rem;
+    align-items: start;
+}
+.player-container {
+    background: #000;
+    border-radius: var(--radius);
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    /* Keep the toolbar in view on a wide, low window. */
+    max-height: calc(100vh - 10rem);
+    border: 1px solid var(--border);
+}
+.player-container video-rtc { width: 100%; height: 100%; display: block; }
+
+.camera-meta {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+}
+.camera-meta table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+.camera-meta td { padding: 0.45rem 0; border-bottom: 1px solid var(--border); vertical-align: top; }
+.camera-meta tr:last-child td { border-bottom: none; }
+.camera-meta td:first-child { color: var(--text-dim); width: 34%; }
+.camera-meta .cam-ip { font-family: var(--mono); }
+
+.stream-urls { margin-top: 1.25rem; }
+.stream-urls h3 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-dim); margin-bottom: 0.5rem; }
+.stream-urls h3 small { text-transform: none; letter-spacing: 0; font-weight: normal; }
+.stream-urls code {
+    display: block;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 0.5rem 0.7rem;
+    border-radius: var(--radius-sm);
+    margin-bottom: 0.4rem;
+    cursor: pointer;
+    word-break: break-all;
+    font-size: 0.78rem;
+}
+.stream-urls code:hover { border-color: var(--accent-bright); }
+.stream-urls code.copied { border-color: var(--success); color: var(--success); }
+
+.actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+    flex-wrap: wrap;
+}
+.actions button {
+    padding: 0.45rem 0.9rem;
+    background: var(--accent);
+    color: var(--text);
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: 0.82rem;
+}
+.actions button:hover { background: var(--bg-hover); border-color: var(--accent-bright); }
+.actions .snap-btn.snapped { background: var(--success); color: #fff; }
+
+/* "Not on this LAN?" hint on a card, shown once the LAN sweeps have
+   given up on the camera. Sits between the name and the action row;
+   the button is the same ignore action as the 🚫. */
+.lan-hint {
+    margin: 0 0.9rem 0.6rem;
+    padding: 0.4rem 0.6rem;
+    font-size: 0.78rem;
+    line-height: 1.35;
+    color: var(--text);
+    background: color-mix(in srgb, var(--warning) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--warning) 40%, transparent);
+    border-radius: calc(var(--radius) - 4px);
+}
+.lan-hint[hidden] { display: none; }
+.lan-hint .ignore-btn.hint {
+    margin-left: 0.3rem;
+    padding: 0.1rem 0.5rem;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--text);
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    cursor: pointer;
+}
+.lan-hint .ignore-btn.hint:hover { background: var(--bg-hover); border-color: var(--warning); }
+
+/* Settings page: one card for the rules form, one for the excluded
+   table. Form controls follow the search box / pin input look. */
+main.settings { max-width: 960px; }
+.settings-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.25rem;
+}
+.settings-card h2 { font-size: 1.05rem; margin: 0 0 0.5rem; }
+.settings-card h2 small { font-weight: normal; font-size: 0.8rem; color: var(--text-dim); }
+.settings-intro, .settings-note { font-size: 0.85rem; color: var(--text-dim); line-height: 1.45; margin: 0 0 0.75rem; }
+.settings-note code { font-family: var(--mono); color: var(--text); }
+.settings-card fieldset { border: 1px solid var(--border); border-radius: calc(var(--radius) - 4px); padding: 0.85rem 1rem 1rem; margin: 0 0 1rem; }
+.settings-card legend { padding: 0 0.4rem; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-dim); }
+.settings-card .radio { display: flex; gap: 0.6rem; align-items: flex-start; margin: 0.35rem 0; font-size: 0.9rem; cursor: pointer; }
+.settings-card .radio input { margin-top: 0.3rem; accent-color: var(--accent-bright); }
+.settings-card .radio small { display: block; color: var(--text-dim); font-size: 0.8rem; line-height: 1.4; }
+.settings-card .field { display: block; margin: 0.75rem 0 0.25rem; font-size: 0.88rem; }
+.settings-card .field small { display: block; color: var(--text-dim); font-size: 0.78rem; margin-bottom: 0.3rem; }
+.settings-card .field code { font-family: var(--mono); }
+.settings-card textarea {
+    width: 100%;
+    padding: 0.45rem 0.6rem;
+    font: inherit;
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    line-height: 1.4;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    resize: vertical;
+}
+.settings-card textarea:focus { outline: none; border-color: var(--accent-bright); }
+.settings-card textarea::placeholder { color: var(--text-dim); }
+.settings-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 1rem; }
+.settings-actions { display: flex; align-items: center; gap: 1rem; }
+.settings-actions button.primary {
+    padding: 0.5rem 1.1rem;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #fff;
+    background: var(--accent-bright);
+    border: 1px solid transparent;
+    border-radius: 8px;
+    cursor: pointer;
+}
+.settings-actions button.primary:hover { filter: brightness(1.1); }
+.settings-status { font-size: 0.85rem; color: var(--text-dim); }
+.settings-status.ok { color: var(--success); }
+.settings-status.failed { color: var(--error); }
+.excluded-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+.excluded-table th { text-align: left; font-weight: 600; color: var(--text-dim); padding: 0.4rem 0.5rem; border-bottom: 1px solid var(--border); }
+.excluded-table td { padding: 0.45rem 0.5rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+.excluded-table tr:last-child td { border-bottom: none; }
+.excluded-table code { font-family: var(--mono); font-size: 0.8rem; }
+.excluded-table tr.empty td { color: var(--text-dim); }
+.excluded-table code.copy-btn { cursor: pointer; word-break: break-all; }
+.excluded-table code.copy-btn:hover { color: var(--accent-bright); }
+.excluded-table code.copied { color: var(--success); }
+.onvif-port input { width: 6em; }
+.onvif-port input, .onvif-port button {
+    padding: 0.25rem 0.6rem;
+    font: inherit;
+    font-size: 0.82rem;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+}
+.ignored.excluded summary small a { color: var(--accent-bright); }
+.quality-all { font-size: 0.85rem; color: var(--text-dim); display: flex; gap: 0.4rem; align-items: center; flex-wrap: wrap; }
+.quality-all button, .quality-table select {
+    padding: 0.25rem 0.6rem;
+    font: inherit;
+    font-size: 0.82rem;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    cursor: pointer;
+}
+.quality-all button:hover { border-color: var(--accent-bright); }
+.quality-table select:focus { outline: none; border-color: var(--accent-bright); }
+.quality-table td { vertical-align: middle; }
+.quality-na { color: var(--text-dim); font-size: 0.82rem; }
+.quality-status { font-size: 0.8rem; color: var(--text-dim); }
+.quality-status.ok { color: var(--success); }
+.quality-status.failed { color: var(--error); }
+@media (max-width: 720px) {
+    .settings-grid { grid-template-columns: 1fr; }
+}
+
+/* Network box on the detail page: same table styling as the main
+   one, with room for the longer "verified ... via ..." sentence. */
+.network-box td:last-child { white-space: normal; line-height: 1.4; }
+.pin-form { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+.pin-form .pin-ip {
+    width: 11em;
+    padding: 0.3rem 0.5rem;
+    font: inherit;
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+}
+.pin-form .pin-ip::placeholder { color: var(--text-dim); }
+.pin-form .pin-ip:focus { outline: none; border-color: var(--accent-bright); }
+.pin-form button {
+    padding: 0.3rem 0.7rem;
+    font: inherit;
+    font-size: 0.8rem;
+    color: var(--text);
+    background: var(--bg-hover);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    cursor: pointer;
+}
+.pin-form button:hover { border-color: var(--accent-bright); }
+.pin-form small { flex-basis: 100%; color: var(--text-dim); font-size: 0.74rem; }
+.pin-form.saved .pin-ip { border-color: var(--success); }
+.pin-form.failed .pin-ip { border-color: var(--error); }
+
+.camera-stage { min-width: 0; }
+.camera-toolbar { margin-top: 0.75rem; }
+.camera-stage .speak { margin-top: 1.25rem; }
+.camera-stage .lan-hint { margin: 0.75rem 0 0; }
+.button-group { display: inline-flex; }
+.actions .button-group button, .camera-controls .button-group button { border-radius: 0; margin-left: -1px; border-color: color-mix(in srgb, var(--text) 16%, transparent); }
+.actions .button-group button:first-child, .camera-controls .button-group button:first-child { border-radius: var(--radius-sm) 0 0 var(--radius-sm); margin-left: 0; }
+.actions .button-group button:last-child, .camera-controls .button-group button:last-child { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+.actions .button-group button:hover, .actions .button-group button.active,
+.camera-controls .button-group button:hover, .camera-controls .button-group button.active { border-color: var(--accent-bright); position: relative; z-index: 1; }
+.actions .drawer-btn { font-weight: 600; border-color: var(--accent-bright); }
+.drawer-btn[aria-expanded="true"] { background: var(--bg-hover); }
+
+.controls-title { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-dim); margin-top: 1.25rem; }
+.controls-title small { text-transform: none; letter-spacing: 0; font-weight: normal; }
+
+/* Camera settings drawer: these change the camera, not this page. */
+.settings-drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    width: 400px;
+    max-width: 100vw;
+    padding: 1rem 1.25rem;
+    overflow-y: auto;
+    background: var(--bg-card);
+    border-left: 1px solid var(--border);
+    box-shadow: var(--shadow);
+}
+.settings-drawer:focus { outline: none; }
+.settings-drawer[hidden], .drawer-panel[hidden], .control[hidden] { display: none; }
+.drawer-head { display: flex; align-items: center; justify-content: space-between; }
+.drawer-head h2 { font-size: 1.05rem; }
+.drawer-tabs { display: flex; margin: 0.75rem 0 0.5rem; border-bottom: 1px solid var(--border); }
+.camera-controls button {
+    padding: 0.4rem 0.8rem;
+    font-size: 0.82rem;
+    color: var(--text);
+    background: var(--accent);
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+}
+.camera-controls button:hover { background: var(--bg-hover); border-color: var(--accent-bright); }
+.camera-controls button.danger:hover { background: var(--error); color: #fff; border-color: transparent; }
+.camera-controls button:disabled { opacity: 0.6; cursor: wait; }
+.camera-controls .drawer-close { background: none; font-size: 1.4rem; line-height: 1; padding: 0.1rem 0.5rem; }
+.camera-controls .drawer-tabs button { background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 0.5rem 0.55rem; color: var(--text-dim); white-space: nowrap; }
+.camera-controls .drawer-tabs button[aria-selected="true"] { color: var(--accent-bright); border-bottom-color: var(--accent-bright); font-weight: 600; }
+.control { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-height: 2.75rem; border-bottom: 1px solid var(--border); }
+.control:last-child { border-bottom: none; }
+.control-label { font-size: 0.86rem; color: var(--text-dim); }
+.bridge-option { flex-direction: column; align-items: flex-start; gap: 0.4rem; padding: 0.6rem 0; }
+.option-hint { display: block; margin-top: 0.15rem; font-size: 0.74rem; color: var(--text-dim); }
+.camera-controls .prop-btn.active, .prop-btn.active, .act-btn.active { border-color: var(--accent-bright); color: var(--accent-bright); font-weight: 600; }
+/* A Gwell camera takes 10 s or more to confirm a setting. */
+.camera-controls button.sending, .act-btn.sending { animation: sending 1s ease-in-out infinite alternate; }
+@keyframes sending { from { opacity: 1; } to { opacity: 0.4; } }
+@media (prefers-reduced-motion: reduce) { .camera-controls button.sending, .act-btn.sending { animation: none; opacity: 0.6; } }
+.camera-controls button.sent, .act-btn.sent { background: var(--success); color: #fff; }
+.camera-controls button.failed, .act-btn.failed { background: var(--error); color: #fff; }
+.prop-num { display: flex; gap: 0.4rem; align-items: center; }
+.prop-num small { color: var(--text-dim); }
+.prop-num input {
+    width: 6.5rem;
+    padding: 0.3rem 0.5rem;
+    font: inherit;
+    font-size: 0.82rem;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+}
+.prop-num input[type="color"] { height: 2rem; padding: 0.15rem; }
+.settings-state { font-size: 0.74rem; color: var(--text-dim); margin: 0.4rem 0 0; min-height: 1em; }
+.actions button.danger:hover { background: var(--error); color: #fff; border-color: transparent; }
+.actions button:disabled { opacity: 0.6; cursor: wait; }
+
+@media (max-width: 900px) {
+    .camera-detail { grid-template-columns: 1fr; }
+    /* A sheet under the video. */
+    .settings-drawer { top: auto; left: 0; width: auto; max-height: 55vh; border-left: 0; border-top: 1px solid var(--border); border-radius: var(--radius) var(--radius) 0 0; }
+}
+@media (max-width: 768px) {
+    header { padding: 0.6rem 1rem; gap: 0.6rem; }
+    .chips { order: 3; width: 100%; }
+    .search { margin-left: 0; }
+    .search input { width: 100%; max-width: none; }
+    .camera-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--tile-min, 240px)), 1fr)); gap: 1rem; }
+    main { padding: 1rem; }
+}
+
+/* ── Pan / tilt d-pad ─────────────────────────────────────────── */
+.ptz { margin: .75rem 0; }
+.ptz-pos { font-size: .86rem; opacity: .7; margin-bottom: .5rem; min-height: 1.2em; }
+.ptz-pad {
+    display: grid;
+    grid-template-columns: repeat(3, 3.25rem);
+    grid-template-rows: repeat(3, 3.25rem);
+    justify-content: center;
+    gap: .35rem;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+}
+.camera-controls .ptz-btn {
+    font-size: 1.25rem;
+    padding: 0;
+    border-radius: .5rem;
+    cursor: pointer;
+    touch-action: none;
+}
+.ptz-btn.active { filter: brightness(1.4); transform: scale(.96); }
+.ptz-up    { grid-column: 2; grid-row: 1; }
+.ptz-left  { grid-column: 1; grid-row: 2; }
+.ptz-home  { grid-column: 2; grid-row: 2; }
+.ptz-right { grid-column: 3; grid-row: 2; }
+.ptz-down  { grid-column: 2; grid-row: 3; }
+.ptz-speed, .ptz-degrees { display: block; margin-top: .5rem; font-size: .9rem; }
+.ptz-hint { font-size: .8rem; opacity: .6; margin: .25rem 0 0; }
+
+/* ── Voice message ────────────────────────────────────────────── */
+.speak { margin-bottom: 1rem; }
+.speak-status { font-weight: normal; opacity: .7; margin-left: .5rem; }
+.speak-row.actions { margin-top: .5rem; }
+.speak-rec.on { filter: brightness(1.4); }
+
+/* ── Alerts page ──────────────────────────────────────────────── */
+.alerts-page { max-width: 760px; margin: 0 auto; padding: 1rem; }
+.alert-filter { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.alert-filter a { padding: .3rem .8rem; border-radius: 1rem; border: 1px solid currentColor; opacity: .7; text-decoration: none; color: inherit; }
+.alert-filter a.on { opacity: 1; font-weight: 600; }
+.alert-day { font-size: 1rem; margin: 1.25rem 0 .5rem; opacity: .8; }
+.alert-row { display: flex; gap: .9rem; align-items: center; padding: .5rem 0; border-bottom: 1px solid rgba(127,127,127,.2); }
+.alert-thumb { position: relative; flex: 0 0 160px; width: 160px; aspect-ratio: 16/9; border-radius: .4rem; overflow: hidden; background: #000; display: block; }
+.alert-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.alert-nothumb { display: flex; align-items: center; justify-content: center; font-size: .8rem; opacity: .6; }
+.alert-play { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; color: #fff; text-shadow: 0 0 6px #000; }
+.alert-info strong { display: inline-block; margin-right: .4rem; }
+.alert-tag { font-size: .75rem; padding: .05rem .45rem; border-radius: .6rem; background: rgba(127,127,127,.25); margin-right: .25rem; }
+.alert-meta { font-size: .85rem; opacity: .7; margin-top: .2rem; }
+.alert-empty { opacity: .7; }
+@media (max-width: 480px) { .alert-thumb { flex-basis: 120px; width: 120px; } }

@@ -1,0 +1,461 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Въведете данните за вашия Dreo акаунт",
+        "data": {
+          "username": "Имейл адрес",
+          "password": "Парола",
+          "region": "Регион"
+        },
+        "data_description": {
+          "region": "Изберете облачния регион на Dreo за вашия акаунт. Автоматичното откриване работи за повечето потребители."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Въведете новата си парола за Dreo",
+        "data": {
+          "password": "Парола"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Неуспешно удостоверяване.",
+      "cannot_connect": "Неуспешно свързване с Dreo."
+    },
+    "abort": {
+      "single_instance_allowed": "Разрешена е само една инстанция.",
+      "already_configured": "Този акаунт вече е конфигуриран.",
+      "reauth_successful": "Удостоверяването е успешно."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Настройки на Dreo",
+        "data": {
+          "auto_reconnect": "Автоматично повторно свързване при прекъсване на WebSocket връзката."
+        }
+      }
+    }
+  },
+  "services": {
+    "set_rgbic_segments": {
+      "name": "Задаване на RGBIC цветове на сегментите",
+      "description": "Задава цветовете по ред на сегментите на съвместим Dreo 530S.",
+      "fields": {
+        "device_id": {"name": "Устройство", "description": "Изберете съвместим пречиствател Dreo 530S."},
+        "colors": {"name": "Цветове на сегментите", "description": "Въведете цвят #RRGGBB за всеки сегмент по реда в каталога."}
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "water_empty": {
+        "name": "Ниво на водата",
+        "state": {
+          "off": "OK",
+          "on": "Празно"
+        }
+      },
+      "fixed_conf_settle_pending": {
+        "name": "Изчакване за стабилизиране на ъгъла",
+        "state": {
+          "off": "Неактивен",
+          "on": "Изчаква"
+        }
+      },
+      "heating": {
+        "name": "Отопление",
+        "state": {
+          "off": "Неактивен",
+          "on": "Отоплява"
+        }
+      },
+      "main_power": {
+        "name": "Основно захранване"
+      },
+      "heater_fault": {
+        "name": "Проблем",
+        "state": {
+          "off": "OK",
+          "on": "Неизправност"
+        }
+      }
+    },
+    "fan": {
+      "fan": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "normal": "Нормален",
+              "natural": "Естествен",
+              "sleep": "Сън",
+              "auto": "Автоматичен",
+              "turbo": "Турбо",
+              "reverse": "Обратен",
+              "custom": "Персонализиран",
+              "low": "Ниско",
+              "medium": "Средно",
+              "high": "Високо"
+            }
+          }
+        }
+      },
+      "fan_speed": {
+        "name": "Скорост на вентилатора",
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "low": "Ниско",
+              "medium": "Средно",
+              "high": "Високо"
+            }
+          }
+        }
+      }
+    },
+    "climate": {
+      "air_conditioner": {
+        "name": "Климатик"
+      },
+      "heater": {
+        "name": "Отоплител",
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "eco": "Еко",
+              "h1": "H1",
+              "h2": "H2",
+              "h3": "H3",
+              "h4": "H4",
+              "h5": "H5",
+              "none": "Без режим",
+              "natural": "Естествен",
+              "sleep": "Сън",
+              "auto": "Автоматичен"
+            }
+          },
+          "swing_mode": {
+            "state": {
+              "off": "Изключено",
+              "on": "Включено",
+              "oscillate": "Осцилация",
+              "30": "30°",
+              "60": "60°",
+              "90": "90°",
+              "120": "120°",
+              "horizontal": "Хоризонтално",
+              "vertical": "Вертикално",
+              "both": "Двете"
+            }
+          }
+        }
+      }
+    },
+    "switch": {
+      "fan_reverse": {
+        "name": "Обратно въртене на перките"
+      },
+      "flip_backward": {
+        "name": "Обръщане назад"
+      },
+      "misoperation_correction": {
+        "name": "Корекция при грешна позиция"
+      },
+      "osc_reset_on_power_off": {
+        "name": "Нулиране на осцилацията след изключване"
+      },
+      "horizontally_oscillating": {
+        "name": "Хоризонтална осцилация"
+      },
+      "vertically_oscillating": {
+        "name": "Вертикална осцилация"
+      },
+      "display_auto_off": {
+        "name": "Автоматично изключване на дисплея"
+      },
+      "ambient_light": {
+        "name": "Околно осветление"
+      },
+      "panel_sound": {
+        "name": "Звук на панела"
+      },
+      "mist": {
+        "name": "Мъгла"
+      },
+      "adaptive_brightness": {
+        "name": "Адаптивна яркост"
+      },
+      "mute_on": {
+        "name": "Заглушаване на панела"
+      },
+      "oscon": {
+        "name": "Осцилация"
+      },
+      "ptcon": {
+        "name": "PTC"
+      },
+      "airflow_360": {
+        "name": "Въздушен поток 360°"
+      },
+      "window_detection": {
+        "name": "Откриване на отворен прозорец"
+      },
+      "childlockon": {
+        "name": "Детска защита"
+      },
+      "locatemeon": {
+        "name": "Сензор за присъствие"
+      },
+      "light": {
+        "name": "Осветление"
+      },
+      "humidify": {
+        "name": "Овлажняване"
+      },
+      "warm_mist": {
+        "name": "Топла мъгла"
+      },
+      "display_light": {
+        "name": "Подсветка на дисплея"
+      },
+      "auto_mode": {
+        "name": "Автоматично включване"
+      },
+      "scheon": {
+        "name": "График"
+      },
+      "follow_me": {
+        "name": "Следвай ме"
+      },
+      "purifyon": {
+        "name": "Пречистване"
+      }
+    },
+    "sensor": {
+      "temperature": {
+        "name": "Температура"
+      },
+      "people_detected": {
+        "name": "Открити хора"
+      },
+      "follow_me_angle": {
+        "name": "Ъгъл на следене"
+      },
+      "humidity": {
+        "name": "Влажност"
+      },
+      "use_hours": {
+        "name": "Използване от последното почистване"
+      },
+      "reach_target_temp": {
+        "name": "Целевата температура е достигната",
+        "state": {
+          "yes": "Да",
+          "no": "Не"
+        }
+      },
+      "status": {
+        "name": "Статус",
+        "state": {
+          "standby": "Режим на готовност",
+          "ckcfm": "Конфигуриране",
+          "cooking": "Готвене",
+          "off": "Изключено",
+          "ckpause": "Пауза",
+          "ckcomplete": "Готово"
+        }
+      },
+      "cook_end_time": {
+        "name": "Край на готвене"
+      },
+      "pm25": {
+        "name": "ФПЧ2.5"
+      },
+      "air_quality_level": {
+        "name": "Ниво на качество на въздуха"
+      },
+      "water": {
+        "name": "Ниво на водата",
+        "state": {
+          "ok": "OK",
+          "empty": "Празно"
+        }
+      },
+      "energy": {
+        "name": "Енергия"
+      },
+      "use_hours_hm": {
+        "name": "Използване от последното почистване"
+      },
+      "filter_life": {
+        "name": "Живот на филтъра"
+      },
+      "water_level_percent": {
+        "name": "Ниво на водата в проценти"
+      },
+      "filter_active": {
+        "name": "Активен филтър",
+        "state": {
+          "active": "активен",
+          "inactive": "неактивен"
+        }
+      },
+      "target_humidity_reached": {
+        "name": "Целевата влажност е достигната",
+        "state": {
+          "yes": "Да",
+          "no": "Не"
+        }
+      },
+      "heater_fault": {
+        "name": "Неизправност",
+        "state": {
+          "ok": "OK",
+          "tip_over": "Преобръщане (P4)",
+          "other": "Друга неизправност"
+        }
+      }
+    },
+    "number": {
+      "fixed_conf_settle_seconds": {
+        "name": "Закъснение при стабилизиране на ъгъла"
+      },
+      "horizontal_angle": {
+        "name": "Хоризонтален ъгъл"
+      },
+      "vertical_angle": {
+        "name": "Вертикален ъгъл"
+      },
+      "horizontal_osc_angle_left": {
+        "name": "Ляв ъгъл на хоризонталната осцилация"
+      },
+      "horizontal_osc_angle_right": {
+        "name": "Десен ъгъл на хоризонталната осцилация"
+      },
+      "vertical_osc_angle_top": {
+        "name": "Горен ъгъл на вертикалната осцилация"
+      },
+      "vertical_osc_angle_bottom": {
+        "name": "Долен ъгъл на вертикалната осцилация"
+      },
+      "osc_angle": {
+        "name": "Ъгъл на осцилация"
+      },
+      "horizontal_oscillation_angle": {
+        "name": "Хоризонтален ъгъл на осцилация"
+      },
+      "vertical_oscillation_angle": {
+        "name": "Вертикален ъгъл на осцилация"
+      },
+      "target_humidity": {
+        "name": "Целева влажност"
+      },
+      "fog_level": {
+        "name": "Ниво на мъглата"
+      },
+      "sleep_target_humidity": {
+        "name": "Целева влажност (режим сън)"
+      },
+      "ambient_light_threshold_low": {
+        "name": "Долен праг на ambient осветление"
+      },
+      "ambient_light_threshold_high": {
+        "name": "Горен праг на ambient осветление"
+      },
+      "ambient_light_level": {
+        "name": "Ниво на ambient осветление"
+      },
+      "temperature_offset": {
+        "name": "Отместване на температурата"
+      },
+      "timer_on": {
+        "name": "Таймер за включване"
+      },
+      "timer_off": {
+        "name": "Таймер за изключване"
+      }
+    },
+    "select": {
+      "mist_level": {
+        "name": "Ниво на мъглата",
+        "state": {
+          "low": "Ниско",
+          "medium": "Средно",
+          "high": "Високо"
+        }
+      },
+      "ambient_light_mode": {
+        "name": "Режим на ambient осветление",
+        "state": {
+          "humidity": "Влажност",
+          "color": "Цвят",
+          "breath": "Дишай",
+          "cycle": "циклично"
+        }
+      },
+      "three_d_angle_preset": {
+        "name": "Предварителна настройка на 3D ъгъл"
+      },
+      "display_mode": {
+        "name": "Режим на дисплея",
+        "state": {
+          "off": "Изключен",
+          "on": "Включен",
+          "auto": "Автоматичен"
+        }
+      },
+      "rgb_effect_speed": {
+        "name": "Скорост на RGB ефекта",
+        "state": {
+          "low": "Ниска",
+          "medium": "Средна",
+          "high": "Висока"
+        }
+      },
+      "sensor_light_theme": {
+        "name": "Тема на светлината на сензора",
+        "state": {
+          "purple_pink": "Лилаво/Розово",
+          "blue_green": "Синьо/Зелено",
+          "green_blue": "Зелено/Синьо",
+          "orange_yellow": "Оранжево/Жълто"
+        }
+      },
+      "horizontal_oscillation_angle": {
+        "name": "Хоризонтален ъгъл на осцилация",
+        "state": {
+          "30": "30°",
+          "60": "60°",
+          "90": "90°"
+        }
+      },
+      "vertical_oscillation_angle": {
+        "name": "Вертикален ъгъл на осцилация",
+        "state": {
+          "30": "30°",
+          "60": "60°"
+        }
+      }
+    },
+    "light": {
+      "light": {
+        "name": "Осветление"
+      },
+      "rgb_light": {
+        "name": "RGB осветление",
+        "state_attributes": {
+          "effect": {
+            "state": {
+              "indicator": "Индикатор"
+            }
+          }
+        }
+      },
+      "ambient_light": {
+        "name": "Околно осветление"
+      }
+    }
+  }
+}

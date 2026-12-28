@@ -1,0 +1,213 @@
+name: Wyze Bridge
+description: >-
+  Gittel302 build (from source, passwords required).
+  WebRTC/RTSP/HLS bridge for Wyze cameras.
+  Stream your Wyze cameras locally. Login, camera list and WebRTC
+  setup use the Wyze cloud.
+slug: wyze_bridge
+url: https://github.com/Gittel302/Home-assistant
+version: 5.12.0-gittel1
+stage: stable
+arch:
+  - amd64
+  - aarch64
+startup: application
+boot: auto
+init: false
+hassio_api: true
+homeassistant_api: true
+host_network: true
+ingress: true
+ingress_port: 5080
+panel_icon: mdi:cctv
+watchdog: http://[HOST]:[PORT:5080]/api/health
+ports:
+  5080/tcp: 5080
+  1984/tcp: 1984
+  8554/tcp: 8554
+  8889/tcp: 8889
+  8889/udp: 8889
+ports_description:
+  5080/tcp: Bridge WebUI
+  1984/tcp: go2rtc native UI (optional)
+  8554/tcp: RTSP
+  8889/tcp: WebRTC media (TCP)
+  8889/udp: WebRTC media (UDP)
+map:
+  - addon_config:rw
+  - media:rw
+services:
+  - mqtt:want
+options:
+  wyze:
+    email: ""
+    password: ""
+    api_id: ""
+    api_key: ""
+  bridge:
+    ip: ""
+    auth: true
+    username: ""
+    password: ""
+    stream_auth: ""
+  camera:
+    quality: hd
+    audio: true
+    siren_enabled: false
+    garage_enabled: false
+    options: []
+  snapshot: {}
+  record: {}
+  mqtt: {}
+  filter: {}
+  location: {}
+  webhooks: {}
+  alerts: {}
+  onvif: {}
+  gwell:
+    manual_ips: []
+  models:
+    overrides: []
+  go2rtc:
+    api_username: ""
+    api_password: ""
+    extra_streams: []
+  debug: {}
+schema:
+  wyze:
+    email: email?
+    password: password?
+    api_id: str?
+    api_key: password?
+    totp_key: password?
+  bridge:
+    ip: 'match(^($|[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(\.[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$))?'
+    auth: bool?
+    username: str?
+    password: password?
+    api_token: password?
+    stream_auth: password?
+    go2rtc_url: url?
+    stun_server: str?
+  camera:
+    quality: list(hd|sd)?
+    audio: bool?
+    siren_enabled: bool?
+    garage_enabled: bool?
+    webrtc_profile: str?
+    stream_linger: 'match(^\d+[smh]?$)?'
+    lake_linger: 'match(^\d+[smh]?$)?'
+    lan_ip_resolve: bool?
+    lan_ip_sweep: bool?
+    lan_ip_recheck: 'match(^\d+[smhd]?$)?'
+    tutk_remote: bool?
+    tutk_fallback_threshold: int(0,)?
+    refresh_interval: 'match(^\d+[smhd]?$)?'
+    ha_stream_cameras: bool?
+    split_lenses: bool?
+    options:
+      - cam_name: str?
+        quality: list(hd|sd)?
+        audio: bool?
+        record: bool?
+        webrtc_profile: str?
+        rtsp_url: password?
+        onvif_port: port?
+        substream_width: int(0,1280)?
+        substream_codec: list(none|h264)?
+        substream: bool?
+        split_lenses: bool?
+        ptz_invert: list(yes|no|follow)?
+        auto_wake: bool?
+        record_cmd: str?
+  snapshot:
+    path: str?
+    file_name: str?
+    interval: int?
+    keep: 'match(^\d+[smhd]?$)?'
+    cameras:
+      - str?
+  record:
+    all: bool?
+    path: str?
+    file_name: str?
+    length: 'match(^\d+[smhd]?$)?'
+    keep: 'match(^\d+[smhd]?$)?'
+    cmd: str?
+  mqtt:
+    enabled: bool?
+    host: str?
+    port: port?
+    username: str?
+    password: password?
+    topic: str?
+    discovery_topic: str?
+  filter:
+    names:
+      - str?
+    models:
+      - str?
+    macs:
+      - str?
+    blocks: bool?
+  location:
+    latitude: float?
+    longitude: float?
+  webhooks:
+    urls:
+      - url?
+  alerts:
+    interval: 'match(^\d+[smhd]?$)?'
+    path: str?
+    keep: 'match(^\d+[smhd]?$)?'
+  onvif:
+    enabled: bool?
+    port: port?
+    camera_ports: bool?
+    discovery: bool?
+    username: str?
+    password: password?
+  gwell:
+    enabled: bool?
+    deadman_timeout: 'match(^\d+[smh]?$)?'
+    stall_timeout: 'match(^\d+[smh]?$)?'
+    reconnect_delay: 'match(^\d+[smh]?$)?'
+    linger: 'match(^\d+[smh]?$)?'
+    port: port?
+    manual_ips:
+      - mac: str?
+        lan_ip: str?
+  models:
+    overrides:
+      - model: str?
+        name: str?
+        is_gwell: bool?
+        is_gwell_p2p: bool?
+        is_webrtc: bool?
+        is_pan: bool?
+        port_sweep: bool?
+        no_webrtc: bool?
+        gwell_lenses: int(0,2)?
+        stacked_lenses: int(0,2)?
+        is_lake: bool?
+        lake_resolution: str?
+        lake_codec: list(h264|h265)?
+        lake_sealed: bool?
+        lake_wakeup: bool?
+        is_battery: bool?
+  go2rtc:
+    api_port: port?
+    api_username: str?
+    api_password: password?
+    rtsp_port: port?
+    webrtc_port: port?
+    substream_width: int(0,1280)?
+    substream_codec: list(none|h264)?
+    substream: bool?
+    extra_streams:
+      - name: str?
+        source: str?
+    extra_yaml: str?
+  debug:
+    log_level: list(trace|debug|info|warn|error)?
+    force_iotc_detail: bool?

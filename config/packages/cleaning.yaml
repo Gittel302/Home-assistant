@@ -1,0 +1,66 @@
+# ============================================================
+#  CLEANING - Roborock schedules run from Home Assistant
+# ============================================================
+
+input_boolean:
+  vacuum_schedule_enabled:
+    name: "Vacuum schedule on"
+    icon: mdi:robot-vacuum
+
+input_datetime:
+  vacuum_time:
+    name: "Vacuum start time"
+    has_date: false
+    has_time: true
+    initial: "21:00:00"
+
+automation:
+  # Nightly clean at the time set on the dashboard
+  - id: cleaning_nightly
+    alias: "Cleaning: nightly run"
+    triggers:
+      - trigger: time
+        at: input_datetime.vacuum_time
+    conditions:
+      - condition: state
+        entity_id: input_boolean.vacuum_schedule_enabled
+        state: "on"
+      # Skip if you're home and the alarm is in Home mode (sleeping)
+      - condition: not
+        conditions:
+          - condition: state
+            entity_id: alarm_control_panel.simplisafe_home   # CHANGE ME
+            state: armed_home
+    actions:
+      - action: vacuum.start
+        target:
+          entity_id: vacuum.roborock   # CHANGE ME
+
+  # Clean when everyone leaves (alarm set to Away)
+  - id: cleaning_when_away
+    alias: "Cleaning: start when away"
+    triggers:
+      - trigger: state
+        entity_id: alarm_control_panel.simplisafe_home   # CHANGE ME
+        to: armed_away
+        for: "00:10:00"
+    conditions:
+      - condition: state
+        entity_id: vacuum.roborock   # CHANGE ME
+        state: docked
+    actions:
+      - action: vacuum.start
+        target:
+          entity_id: vacuum.roborock   # CHANGE ME
+
+  # Tell you when it's stuck
+  - id: cleaning_error
+    alias: "Cleaning: vacuum needs help"
+    triggers:
+      - trigger: state
+        entity_id: vacuum.roborock   # CHANGE ME
+        to: error
+    actions:
+      - action: notify.notify
+        data:
+          message: "Roborock is stuck or needs attention."
