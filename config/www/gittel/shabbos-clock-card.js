@@ -385,3 +385,6 @@ if (!customElements.get("shabbos-clock-card")) {
     }
   }, 15000);
 })();
+
+/* load companion cards that live in their own files */
+import("/local/gittel/precip-card.js").catch(() => {});
