@@ -32,7 +32,9 @@ button{font:inherit;cursor:pointer;border:none;border-radius:14px;color:#fff}
 .ai{margin-top:16px;display:none;background:rgba(228,79,142,.12);border:1px solid rgba(228,79,142,.5);padding:14px 16px;
   font-size:17px;width:100%;text-align:start}
 .ai.on{display:block}
+a.ai{box-sizing:border-box}
 .ai small{display:block;opacity:.7;font-size:13px;margin-bottom:2px}
+a.lnk{text-decoration:none;color:#fff;display:inline-block;border-radius:14px;cursor:pointer}
 .home{margin-top:14px;background:transparent;border:1px solid rgba(255,255,255,.15);padding:12px 16px;width:100%;font-size:15px}
 `;
 
@@ -42,11 +44,21 @@ class ZingCard extends HTMLElement {
   getGridOptions() { return { columns: "full", rows: "auto" }; }
   set hass(h) { this._h = h; this._update(); }
 
+  _url(q) { return q ? `${ZING}/search?q=${encodeURIComponent(q)}` : `${ZING}/home`; }
   _open(q) {
-    const url = q ? `${ZING}/search?q=${encodeURIComponent(q)}` : `${ZING}/home`;
-    window.open(url, "_blank", "noopener");
+    // A real link click: the Home Assistant phone/tablet app hands these to Safari/Chrome,
+    // where window.open() is often ignored.
+    const a = document.createElement("a");
+    a.href = this._url(q); a.target = "_blank"; a.rel = "noopener noreferrer";
+    this.shadowRoot.appendChild(a); a.click(); a.remove();
   }
-  _btn(parent, cls, text, onClick) {
+  _btn(parent, cls, text, onClick, q) {
+    // q given -> render as a real link so the app/browser opens it natively
+    if (q !== undefined) {
+      const a = document.createElement("a"); a.className = cls + " lnk"; a.textContent = text;
+      a.href = this._url(q); a.target = "_blank"; a.rel = "noopener noreferrer";
+      parent.appendChild(a); return a;
+    }
     const b = document.createElement("button"); b.className = cls; b.textContent = text;
     b.addEventListener("click", (e) => { e.preventDefault(); onClick(); }); parent.appendChild(b); return b;
   }
@@ -67,8 +79,8 @@ class ZingCard extends HTMLElement {
     w.appendChild(f);
 
     this._chips = document.createElement("div"); this._chips.className = "chips"; w.appendChild(this._chips);
-    this._ai = this._btn(w, "ai", "", () => this._open(this._aiQuery));
-    this._btn(w, "home", "Open Zing home", () => this._open(""));
+    this._ai = this._btn(w, "ai", "", null, "");
+    const hm = this._btn(w, "home", "Open Zing home", null, ""); hm.style.display = "block"; hm.style.textAlign = "center";
     this._lastChipKey = "";
   }
   _update() {
@@ -81,12 +93,13 @@ class ZingCard extends HTMLElement {
     const key = JSON.stringify(chips);
     if (key !== this._lastChipKey) {
       this._lastChipKey = key; this._chips.textContent = "";
-      for (const [label, q] of chips) this._btn(this._chips, "chip", label, () => this._open(q));
+      for (const [label, q] of chips) this._btn(this._chips, "chip", label, null, q);
     }
     const q = st("input_text.zing_query");
     this._aiQuery = q;
     this._ai.classList.toggle("on", !!q);
     if (q) {
+      this._ai.href = this._url(q);
       this._ai.textContent = "";
       const sm = document.createElement("small"); sm.textContent = "Your assistant found:"; this._ai.appendChild(sm);
       this._ai.appendChild(document.createTextNode("▶  Open “" + q + "” in Zing"));
