@@ -1,0 +1,29 @@
+# ============================================================
+#  MUSIC - Zing search
+#  The assistant (or a button) fills input_text.zing_query; the Zing
+#  card on the Music page then shows a button that opens Zing's own
+#  search page with that query. You press play in Zing yourself.
+# ============================================================
+input_text:
+  zing_query:
+    name: "Zing search"
+    max: 100
+    icon: mdi:music-circle
+
+script:
+  zing_search:
+    alias: "Search Zing music"
+    description: >-
+      Search the Zing Jewish music app for a song, artist, album, niggun, parsha or shiur.
+      Puts a button on the Music page that opens Zing's search results; the person presses play.
+    icon: mdi:music-circle
+    fields:
+      query:
+        description: "What to search for, e.g. 'lchaim', 'kids', 'parshas shemos'"
+        required: true
+        example: lchaim
+        selector: { text: {} }
+    sequence:
+      - action: input_text.set_value
+        target: { entity_id: input_text.zing_query }
+        data: { value: "{{ query[:100] }}" }

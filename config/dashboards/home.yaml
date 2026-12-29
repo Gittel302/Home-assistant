@@ -385,17 +385,9 @@ views:
           - type: heading
             heading: Zing
             icon: mdi:music-circle
-          # Zing's own web player - you sign in inside it, like on their site
-          - type: iframe
-            url: https://zingmusic.app/
-            aspect_ratio: 140%      # tall, phone-friendly
-            grid_options: { columns: full }
-          - type: custom:mushroom-template-card
-            primary: Open Zing
-            secondary: Full-screen web player (use this if the box above stays blank)
-            icon: mdi:open-in-new
-            icon_color: pink
-            tap_action: { action: url, url_path: "https://zingmusic.app/" }
+          # Zing blocks being shown inside other pages, so this card opens
+          # Zing's own search results in a new tab; you press play there.
+          - type: custom:zing-card
             grid_options: { columns: full }
       - *nav
 

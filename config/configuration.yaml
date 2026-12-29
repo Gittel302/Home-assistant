@@ -34,6 +34,8 @@ lovelace:
       type: module
     - url: /local/gittel/shabbos-clock-card.js
       type: module
+    - url: /local/gittel/zing-card.js
+      type: module
   dashboards:
     home-main:
       mode: yaml
