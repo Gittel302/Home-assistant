@@ -58,6 +58,11 @@ views:
                 icon_color: >-
                   {{ 'orange' if is_state('binary_sensor.fridge_door','on') else 'grey' }}
               - type: template
+                icon: mdi:thermometer
+                content: >-
+                  {{ states('sensor.thermostat_indoor_temperature') }}° inside
+                tap_action: { action: more-info, entity: climate.thermostat }
+              - type: template
                 icon: mdi:link-variant-plus
                 content: Connect devices
                 tap_action: { action: navigate, navigation_path: /home-main/connect }
@@ -123,6 +128,51 @@ views:
             layout: vertical
             icon_color: amber
             grid_options: { columns: 6 }
+
+      # ---- Temperature (Resideo T9) ----
+      - type: grid
+        cards:
+          - type: heading
+            heading: Temperature
+            icon: mdi:thermometer
+          - type: thermostat
+            entity: climate.thermostat   # CHANGE ME (Resideo T9)
+            features:
+              - type: climate-hvac-modes
+                hvac_modes: [heat, cool, auto, "off"]
+              - type: climate-preset-modes
+                style: dropdown
+            grid_options: { columns: full }
+          - type: custom:mushroom-entity-card
+            entity: sensor.thermostat_indoor_temperature    # CHANGE ME
+            name: Inside
+            icon: mdi:home-thermometer
+            icon_color: orange
+            layout: vertical
+            grid_options: { columns: 4 }
+          - type: custom:mushroom-entity-card
+            entity: sensor.thermostat_outdoor_temperature   # CHANGE ME
+            name: Outside
+            icon: mdi:sun-thermometer
+            icon_color: blue
+            layout: vertical
+            grid_options: { columns: 4 }
+          - type: custom:mushroom-entity-card
+            entity: sensor.thermostat_indoor_humidity       # CHANGE ME
+            name: Humidity
+            icon: mdi:water-percent
+            icon_color: cyan
+            layout: vertical
+            grid_options: { columns: 4 }
+          - type: history-graph
+            title: Last 24 hours
+            hours_to_show: 24
+            entities:
+              - entity: sensor.thermostat_indoor_temperature   # CHANGE ME
+                name: Inside
+              - entity: sensor.thermostat_outdoor_temperature  # CHANGE ME
+                name: Outside
+            grid_options: { columns: full }
 
       # ---- Air + Cleaning glance ----
       - type: grid
