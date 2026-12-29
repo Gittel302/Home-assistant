@@ -116,16 +116,6 @@ views:
               style: |
                 ha-card { aspect-ratio: 1 / 1; justify-content: center; }
           - type: custom:mushroom-template-card
-            primary: "SimpliSafe"
-            icon: mdi:cctv
-            icon_color: cyan
-            layout: vertical
-            tap_action: { action: url, url_path: "https://webapp.simplisafe.com/" }
-            grid_options: { columns: 3, rows: auto }
-            card_mod:
-              style: |
-                ha-card { aspect-ratio: 1 / 1; justify-content: center; }
-          - type: custom:mushroom-template-card
             primary: "New"
             icon: mdi:plus
             icon_color: grey
