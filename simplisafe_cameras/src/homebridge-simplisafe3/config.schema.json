@@ -1,0 +1,151 @@
+{
+  "pluginAlias": "homebridge-simplisafe3.SimpliSafe 3",
+  "pluginType": "platform",
+  "singular": true,
+  "headerDisplay": "*Please note this plugin requires an active SimpliSafe 'interactive' monitoring plan.*",
+  "customUi": true,
+  "schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "title": "Name",
+        "type": "string",
+        "required": true,
+        "default": "Home Alarm",
+        "placeholder": "e.g. Home Alarm"
+      },
+      "cameras": {
+        "title": " Cameras",
+        "type": "boolean",
+        "default": false,
+        "description": "Enable camera support."
+      },
+      "debug": {
+        "title": " Debug",
+        "type": "boolean"
+      },
+      "subscriptionId": {
+        "title": "Account Number",
+        "type": "string"
+      },
+      "sensorRefresh": {
+        "title": "Sensor Refresh Interval",
+        "type": "integer",
+        "default": 15
+      },
+      "persistAccessories": {
+        "title": " Persist Accessories",
+        "type": "boolean",
+        "default": true
+      },
+      "cameraOptions": {
+        "type": "object",
+        "properties": {
+          "enableHwaccelRpi": {
+            "title": " Enable Hardware Acceleration for Raspberry Pi",
+            "description": "This may not work if you set the path to use a custom build of ffmpeg",
+            "type": "boolean",
+            "default": false
+          },
+          "ffmpegPath": {
+            "title": "ffmpeg Path",
+            "type": "string",
+            "placeholder": "/path/to/custom/ffmpeg",
+            "condition": {
+              "functionBody": "return (model.cameras)"
+            }
+          },
+          "sourceOptions": {
+            "title": "Source Options",
+            "type": "string",
+            "placeholder": "e.g. -vcodec h264_mmal",
+            "condition": {
+              "functionBody": "return (model.cameras)"
+            }
+          },
+          "videoOptions": {
+            "title": "Video Options",
+            "type": "string",
+            "placeholder": "e.g. -vcodec h264_omx -tune false",
+            "condition": {
+              "functionBody": "return (model.cameras)"
+            }
+          },
+          "audioOptions": {
+            "title": "Audio Options",
+            "type": "string",
+            "placeholder": "e.g. -ar 256k",
+            "condition": {
+              "functionBody": "return (model.cameras)"
+            }
+          }
+        }
+      },
+      "excludedDevices": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "description": "Serial Number"
+        }
+      }
+    }
+  },
+  "layout": [{
+      "type": "fieldset",
+      "items": [
+        "name",
+        "cameras"
+      ]
+    },
+    {
+      "type": "fieldset",
+      "expandable": true,
+      "title": "Advanced Camera Settings",
+			"condition": {
+				"functionBody": "return (model.cameras)"
+			},
+      "items": [
+        "cameraOptions.enableHwaccelRpi",
+        "cameraOptions.ffmpegPath",
+        "cameraOptions.sourceOptions",
+        "cameraOptions.videoOptions",
+        "cameraOptions.audioOptions"
+      ]
+    },
+    {
+      "type": "fieldset",
+      "expandable": true,
+      "title": "Advanced Options",
+      "items": [
+        {
+          "key": "debug",
+          "description": "Show extra messages about plugin behavior."
+        },
+        {
+          "key": "subscriptionId",
+          "description": "Find your account number under SS web control panel > View Account. See README for more info."
+        },
+        "sensorRefresh",
+        {
+          "key": "persistAccessories",
+          "description": "By default, the plugin won't remove old accessories from the Home app. This is to avoid caching issues causing you to lose all your scenes & automations configurations. If you do want to remove old accessories, set this to false."
+        },
+        {
+          "key": "excludedDevices",
+          "title": "Excluded Devices",
+          "description": "A list of devices to exclude from HomeKit. Uses the device serial number which can be found in the SS app.",
+          "add": "Add Another Device",
+          "type": "array",
+          "items": [
+            {
+              "type": "fieldset",
+              "items": [
+                "excludedDevices[]"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

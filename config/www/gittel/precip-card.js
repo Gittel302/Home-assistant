@@ -21,6 +21,8 @@ const CSS = `
 .b.rain{background:#4F9DFF}.b.snow{background:#E8F0FF}.b.ice{background:#B18CFF}
 .ticks{display:flex;justify-content:space-between;font-size:11px;opacity:.55;margin-top:4px;font-variant-numeric:tabular-nums}
 .leg{display:flex;gap:12px;font-size:11px;opacity:.7;margin-top:6px}
+.w.dry .bars,.w.dry .ticks,.w.dry .leg{display:none}
+.w.dry .top{margin-bottom:0}
 .leg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-inline-end:4px;vertical-align:-1px}
 `;
 const ICE = new Set([56, 57, 66, 67]);
@@ -40,7 +42,7 @@ class PrecipCard extends HTMLElement {
   _build() {
     const r = this.attachShadow({ mode: "open" });
     const s = document.createElement("style"); s.textContent = CSS; r.appendChild(s);
-    const w = this._el("div", "w", r);
+    const w = this._el("div", "w", r); this._w = w;
     const top = this._el("div", "top", w);
     this._ic = this._el("div", "ic", top); this._ic.textContent = "\u2601";
     const tx = this._el("div", "", top);
@@ -97,6 +99,7 @@ class PrecipCard extends HTMLElement {
     const icon = { rain: "\u{1F327}", snow: "\u2744", ice: "\u{1F9CA}" };
     const now = pts[0], firstWet = pts.find((x) => x.kind);
     const hrs = Math.round(pts.length / 4);
+    this._w.classList.toggle("dry", !firstWet);
     if (!firstWet) {
       this._ic.textContent = "\u2600"; this._msg.textContent = "No rain, snow or ice expected";
       this._sub.textContent = `Next ${hrs} hour${hrs > 1 ? "s" : ""}`;

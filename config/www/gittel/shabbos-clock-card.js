@@ -419,3 +419,39 @@ class HebrewDateCard extends HTMLElement {
   }
 }
 if (!customElements.get("hebrew-date-card")) customElements.define("hebrew-date-card", HebrewDateCard);
+
+/* ---------- greeting-card: one wide bar. Left: greeting + date. Right: Hebrew date + parsha ---------- */
+class GreetingCard extends HTMLElement {
+  setConfig(c) {
+    if (this.shadowRoot) return;
+    const r = this.attachShadow({ mode: "open" });
+    const st = document.createElement("style");
+    st.textContent = `:host{display:block}
+      .w{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;border-radius:18px;
+        background:linear-gradient(90deg,rgba(124,156,255,.14),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.08);
+        color:#EEF2FA;font-family:Inter,system-ui,sans-serif}
+      .l .g{font-size:18px;font-weight:600}.l .d{font-size:13px;opacity:.7;margin-top:2px}
+      .r{direction:rtl;text-align:right;white-space:nowrap}.r .h{font-size:18px;font-weight:600;color:#f3d9a4}.r .p{font-size:13px;opacity:.7;margin-top:2px}`;
+    r.appendChild(st);
+    const w = document.createElement("div"); w.className = "w"; r.appendChild(w);
+    const l = document.createElement("div"); l.className = "l"; w.appendChild(l);
+    this._g = document.createElement("div"); this._g.className = "g"; l.appendChild(this._g);
+    this._d = document.createElement("div"); this._d.className = "d"; l.appendChild(this._d);
+    const rr = document.createElement("div"); rr.className = "r"; w.appendChild(rr);
+    this._h = document.createElement("div"); this._h.className = "h"; rr.appendChild(this._h);
+    this._p = document.createElement("div"); this._p.className = "p"; rr.appendChild(this._p);
+  }
+  getCardSize() { return 1; }
+  getGridOptions() { return { columns: "full", rows: "auto" }; }
+  set hass(h) {
+    const st = (e) => { const x = h.states[e]; return x && !["unknown", "unavailable", ""].includes(x.state) ? x.state : ""; };
+    const now = new Date(), hr = now.getHours();
+    this._g.textContent = hr < 12 ? "Good morning" : hr < 18 ? "Good afternoon" : "Good evening";
+    this._d.textContent = now.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" });
+    const sk = st(J + "sunset_shkia"); const d = new Date(now); if (sk && now > new Date(sk)) d.setDate(d.getDate() + 1);
+    this._h.textContent = hebrewDate(d) || st(J + "date");
+    const parsha = st(J + "weekly_torah_portion");
+    this._p.textContent = parsha ? "פרשת " + parshaHe(parsha) : "";
+  }
+}
+if (!customElements.get("greeting-card")) customElements.define("greeting-card", GreetingCard);
