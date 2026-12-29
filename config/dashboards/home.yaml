@@ -94,6 +94,21 @@ views:
 
       # ---- Security ----
 
+      # ---- WEATHER (built-in Met.no, no account) ----
+      - type: grid
+        column_span: 3
+        visibility:
+          - condition: state
+            entity: input_boolean.shabbos_mode
+            state: "off"
+        cards:
+          - type: weather-forecast
+            entity: weather.forecast_home
+            show_current: true
+            show_forecast: true
+            forecast_type: daily
+            forecast_slots: 5
+            grid_options: { columns: full }
       # ---- SHORTCUTS: compact pill buttons. Add one: copy a chip below ----
       - type: grid
         column_span: 3
