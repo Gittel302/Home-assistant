@@ -117,6 +117,13 @@ class ShabbosClockCard extends HTMLElement {
   getGridOptions() { return { columns: "full", rows: "auto" }; }
 
   connectedCallback() {
+    if (this._config && this._config.tap_to_return && !this._tapBound) {
+      this._tapBound = true;
+      this.addEventListener("click", () => {
+        history.pushState(null, "", this._config.tap_to_return);
+        window.dispatchEvent(new CustomEvent("location-changed"));
+      });
+    }
     this._timer = setInterval(() => this._tick(), 1000);
     this._tick();
   }
@@ -295,3 +302,29 @@ if (!customElements.get("shabbos-clock-card")) {
   window.customCards = window.customCards || [];
   window.customCards.push({ type: "shabbos-clock-card", name: "Shabbos clock", description: "Big round clock with zmanim" });
 }
+
+
+/* ---------- Idle clock (screensaver) ----------
+ * After N minutes without a touch/click/key on a /home-main/ page, show the full-screen
+ * clock view (/home-main/clock). N comes from input_number.clock_idle_minutes (0 = off).
+ * Settings pages (/config ...) are never interrupted. */
+(() => {
+  if (window.__gittelIdleClock) return;
+  window.__gittelIdleClock = true;
+  const CLOCK = "/home-main/clock";
+  let last = Date.now();
+  const bump = () => { last = Date.now(); };
+  ["pointerdown", "keydown", "wheel", "touchstart"].forEach((e) => window.addEventListener(e, bump, { capture: true, passive: true }));
+  setInterval(() => {
+    const ha = document.querySelector("home-assistant");
+    const st = ha && ha.hass && ha.hass.states["input_number.clock_idle_minutes"];
+    const mins = st ? parseFloat(st.state) : 0;
+    const path = location.pathname;
+    if (!mins || !path.startsWith("/home-main/") || path === CLOCK) return;
+    if (Date.now() - last >= mins * 60000) {
+      history.pushState(null, "", CLOCK);
+      window.dispatchEvent(new CustomEvent("location-changed"));
+      last = Date.now();
+    }
+  }, 15000);
+})();

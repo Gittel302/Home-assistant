@@ -32,19 +32,19 @@ automation:
       - condition: not
         conditions:
           - condition: state
-            entity_id: alarm_control_panel.simplisafe_home   # CHANGE ME
+            entity_id: alarm_control_panel.alarm_control_panel
             state: armed_home
     actions:
       - action: vacuum.start
         target:
-          entity_id: vacuum.roborock   # CHANGE ME
+          entity_id: vacuum.roborock_s7
 
   # Clean when everyone leaves (alarm set to Away)
   - id: cleaning_when_away
     alias: "Cleaning: start when away"
     triggers:
       - trigger: state
-        entity_id: alarm_control_panel.simplisafe_home   # CHANGE ME
+        entity_id: alarm_control_panel.alarm_control_panel
         to: armed_away
         for: "00:10:00"
     conditions:
@@ -52,19 +52,19 @@ automation:
         entity_id: input_boolean.shabbos_mode
         state: "off"
       - condition: state
-        entity_id: vacuum.roborock   # CHANGE ME
+        entity_id: vacuum.roborock_s7
         state: docked
     actions:
       - action: vacuum.start
         target:
-          entity_id: vacuum.roborock   # CHANGE ME
+          entity_id: vacuum.roborock_s7
 
   # Tell you when it's stuck
   - id: cleaning_error
     alias: "Cleaning: vacuum needs help"
     triggers:
       - trigger: state
-        entity_id: vacuum.roborock   # CHANGE ME
+        entity_id: vacuum.roborock_s7
         to: error
     actions:
       - action: notify.notify

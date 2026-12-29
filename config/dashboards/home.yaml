@@ -42,11 +42,11 @@ views:
               {{ 'Good morning' if h < 12 else 'Good afternoon' if h < 18 else 'Good evening' }}
             secondary: >-
               {{ now().strftime('%A, %B %-d') }} ·
-              Alarm {{ states('alarm_control_panel.simplisafe_home') | replace('_',' ') }}
+              Alarm {{ states('alarm_control_panel.alarm_control_panel') | replace('_',' ') }}
             icon: mdi:home-heart
             icon_color: >-
-              {{ 'red' if is_state('alarm_control_panel.simplisafe_home','triggered')
-                 else 'green' if is_state('alarm_control_panel.simplisafe_home','disarmed')
+              {{ 'red' if is_state('alarm_control_panel.alarm_control_panel','triggered')
+                 else 'green' if is_state('alarm_control_panel.alarm_control_panel','disarmed')
                  else 'blue' }}
             fill_container: true
             card_mod:
@@ -58,7 +58,7 @@ views:
             alignment: start
             chips:
               - type: entity
-                entity: alarm_control_panel.simplisafe_home   # CHANGE ME
+                entity: alarm_control_panel.alarm_control_panel
                 content_info: state
               - type: template
                 icon: mdi:smoke-detector-variant
@@ -81,14 +81,14 @@ views:
               - type: template
                 icon: mdi:thermometer
                 content: >-
-                  {{ states('sensor.thermostat_indoor_temperature') }}° inside
+                  {{ states('sensor.thermostat_indoor_temperature') | replace('unknown','--') }}° inside
                 tap_action: { action: more-info, entity: climate.thermostat }
               - type: template
                 icon: mdi:link-variant-plus
                 content: Connect devices
                 tap_action: { action: navigate, navigation_path: /home-main/connect }
               - type: entity
-                entity: vacuum.roborock   # CHANGE ME
+                entity: vacuum.roborock_s7
                 icon: mdi:robot-vacuum
             grid_options: { columns: full }
 
@@ -142,6 +142,13 @@ views:
             tap_action: { action: navigate, navigation_path: /home-main/cameras }
             grid_options: { columns: 3 }
           - type: custom:mushroom-template-card
+            primary: Clock
+            icon: mdi:clock-time-four-outline
+            icon_color: amber
+            layout: vertical
+            tap_action: { action: navigate, navigation_path: /home-main/clock }
+            grid_options: { columns: 3 }
+          - type: custom:mushroom-template-card
             primary: New shortcut
             icon: mdi:plus
             icon_color: grey
@@ -158,7 +165,7 @@ views:
             heading: Security
             icon: mdi:shield-home
           - type: custom:mushroom-alarm-control-panel-card
-            entity: alarm_control_panel.simplisafe_home   # CHANGE ME
+            entity: alarm_control_panel.alarm_control_panel
             name: SimpliSafe
             states: [armed_home, armed_away]
             fill_container: true
@@ -180,12 +187,13 @@ views:
             tap_action: { action: perform-action, perform_action: script.arriving_home }
             grid_options: { columns: 6 }
           - type: custom:mushroom-entity-card
-            entity: binary_sensor.doorbell   # CHANGE ME
+            entity: event.front_door_camera_ring
             name: Doorbell
+            secondary_info: last-changed
             icon: mdi:doorbell-video
             grid_options: { columns: 6 }
           - type: custom:mushroom-entity-card
-            entity: binary_sensor.water_sensor   # CHANGE ME
+            entity: binary_sensor.door_leak_moisture
             name: Water
             icon: mdi:water-alert
             grid_options: { columns: 6 }
@@ -201,24 +209,23 @@ views:
             heading: Plugs
             icon: mdi:power-plug
           - type: custom:mushroom-entity-card
-            entity: switch.kasa_plug_1   # CHANGE ME
-            tap_action: { action: toggle }
-            layout: vertical
-            icon_color: amber
-            grid_options: { columns: 6 }
-          - type: custom:mushroom-entity-card
-            entity: switch.kasa_plug_2   # CHANGE ME
+            entity: switch.hot_water_maglenitz
+            name: Hot water urn
+            icon: mdi:kettle-steam
             tap_action: { action: toggle }
             layout: vertical
             icon_color: amber
             grid_options: { columns: 6 }
 
-      # ---- Temperature (Resideo T9) ----
+      # ---- Temperature (Resideo T9) - appears once Resideo is signed in ----
       - type: grid
         visibility:
           - condition: state
             entity: input_boolean.shabbos_mode
             state: "off"
+          - condition: numeric_state
+            entity: sensor.thermostat_indoor_temperature
+            above: -100
         cards:
           - type: heading
             heading: Temperature
@@ -273,14 +280,18 @@ views:
             heading: Comfort
             icon: mdi:air-filter
           - type: custom:mushroom-fan-card
-            entity: fan.dreo_purifier   # CHANGE ME
+            entity: fan.dreo_purifier
+            visibility:
+              - condition: state
+                entity: fan.dreo_purifier
+                state: ["on", "off"]
             name: Purifier
             icon_animation: true
             show_percentage_control: true
             collapsible_controls: true
             grid_options: { columns: full }
           - type: custom:mushroom-vacuum-card
-            entity: vacuum.roborock   # CHANGE ME
+            entity: vacuum.roborock_s7
             name: Roborock
             icon_animation: true
             commands: [start_pause, return_home, locate]
@@ -321,12 +332,27 @@ views:
     max_columns: 2          # iPhone 1 big feed per row, iPad 2x2 grid
     sections:
       - type: grid
+        column_span: 2
+        visibility:
+          - condition: state
+            entity: camera.wyze_cam_1
+            state: ["unavailable"]
+        cards:
+          - type: markdown
+            content: >-
+              **Cameras connect next.** Your 4 Wyze cameras are streaming in the Wyze Bridge;
+              they show up here once they're added as camera streams.
+      - type: grid
         cards:
           - type: heading
             heading: Front
           - &cam
             type: picture-entity
-            entity: camera.wyze_cam_1   # CHANGE ME
+            entity: camera.wyze_cam_1
+            visibility:
+              - condition: state
+                entity: camera.wyze_cam_1
+                state: ["idle", "streaming", "recording"]
             camera_view: live
             show_state: false
             grid_options: { columns: full }
@@ -335,15 +361,27 @@ views:
                 ha-card { overflow: hidden; border-radius: 22px; }
                 .footer { background: linear-gradient(transparent, rgba(0,0,0,.65)) !important; }
           - <<: *cam
-            entity: camera.wyze_cam_2   # CHANGE ME
+            entity: camera.wyze_cam_2
+            visibility:
+              - condition: state
+                entity: camera.wyze_cam_2
+                state: ["idle", "streaming", "recording"]
       - type: grid
         cards:
           - type: heading
             heading: Back
           - <<: *cam
-            entity: camera.wyze_cam_3   # CHANGE ME
+            entity: camera.wyze_cam_3
+            visibility:
+              - condition: state
+                entity: camera.wyze_cam_3
+                state: ["idle", "streaming", "recording"]
           - <<: *cam
-            entity: camera.wyze_cam_4   # CHANGE ME
+            entity: camera.wyze_cam_4
+            visibility:
+              - condition: state
+                entity: camera.wyze_cam_4
+                state: ["idle", "streaming", "recording"]
       - *nav
 
   # ==========================================================
@@ -359,24 +397,61 @@ views:
             heading: Samsung
             icon: mdi:fridge
           - type: custom:mushroom-entity-card
-            entity: binary_sensor.fridge_door   # CHANGE ME
+            entity: binary_sensor.fridge_door
+            visibility:
+              - condition: state
+                entity: binary_sensor.fridge_door
+                state: ["on", "off"]
             name: Fridge door
             icon: mdi:fridge-outline
             grid_options: { columns: 6 }
           - type: custom:mushroom-entity-card
-            entity: sensor.oven_operating_state   # CHANGE ME
+            entity: sensor.samsung_range_tp1x_da_ks_range_0101x_machine_state
             name: Oven
             icon: mdi:stove
             grid_options: { columns: 6 }
           - type: custom:mushroom-entity-card
-            entity: sensor.microwave_operating_state   # CHANGE ME
+            entity: sensor.samsung_microwave_tp2x_da_ks_microwave_0101x_machine_state
             name: Microwave
             icon: mdi:microwave
             grid_options: { columns: 6 }
           - type: custom:mushroom-entity-card
-            entity: sensor.cooktop_operating_state   # CHANGE ME
+            entity: sensor.samsung_range_tp1x_da_ks_range_0101x_cooktop_running_state
             name: Cooktop
             icon: mdi:gas-burner
+            grid_options: { columns: 6 }
+          - type: custom:mushroom-entity-card
+            entity: sensor.samsung_range_tp1x_da_ks_range_0101x_active_burners
+            name: Burners on
+            icon: mdi:fire
+            grid_options: { columns: 6 }
+          - type: custom:mushroom-entity-card
+            entity: sensor.samsung_range_tp1x_da_ks_range_0101x_warming_center_state
+            name: Warming center
+            icon: mdi:heat-wave
+            grid_options: { columns: 6 }
+      - type: grid
+        cards:
+          - type: heading
+            heading: Laundry
+            icon: mdi:washing-machine
+          - type: custom:mushroom-template-card
+            primary: Washer
+            secondary: >-
+              {% set s = states('sensor.samsung_washer_da_wm_tp1_21_common_machine_state') %}
+              {% if s == 'run' or is_state('binary_sensor.samsung_washer_da_wm_tp1_21_common_running','on') %}{{ states('sensor.samsung_washer_da_wm_tp1_21_common_progress_percent') }}% · {{ states('sensor.samsung_washer_da_wm_tp1_21_common_progress') }}{% else %}{{ s | replace('_',' ') | capitalize }}{% endif %}
+            icon: mdi:washing-machine
+            icon_color: "{{ 'blue' if is_state('binary_sensor.samsung_washer_da_wm_tp1_21_common_running','on') else 'grey' }}"
+            tap_action: { action: more-info, entity: sensor.samsung_washer_da_wm_tp1_21_common_machine_state }
+            grid_options: { columns: 6 }
+          - type: custom:mushroom-template-card
+            primary: Dryer
+            secondary: >-
+              {% set s = states('sensor.samsung_dryer_da_wm_tp1_21_common_machine_state') %}
+              {% if is_state('binary_sensor.samsung_dryer_da_wm_tp1_21_common_running','on') %}{{ states('sensor.samsung_dryer_da_wm_tp1_21_common_progress_percent') }}% · {{ states('sensor.samsung_dryer_da_wm_tp1_21_common_progress') }}{% else %}{{ s | replace('_',' ') | capitalize }}{% endif %}
+            icon: mdi:tumble-dryer
+            icon_color: "{{ 'orange' if is_state('binary_sensor.samsung_dryer_da_wm_tp1_21_common_running','on') else 'grey' }}"
+            tap_action: { action: more-info, entity: sensor.samsung_dryer_da_wm_tp1_21_common_machine_state }
             grid_options: { columns: 6 }
       - type: grid
         cards:
@@ -384,7 +459,11 @@ views:
             heading: Air
             icon: mdi:air-filter
           - type: custom:mushroom-fan-card
-            entity: fan.dreo_purifier   # CHANGE ME
+            entity: fan.dreo_purifier
+            visibility:
+              - condition: state
+                entity: fan.dreo_purifier
+                state: ["on", "off"]
             name: Purifier
             icon_animation: true
             show_percentage_control: true
@@ -404,12 +483,12 @@ views:
             heading: Roborock
             icon: mdi:robot-vacuum
           - type: custom:mushroom-vacuum-card
-            entity: vacuum.roborock   # CHANGE ME
+            entity: vacuum.roborock_s7
             icon_animation: true
             commands: [start_pause, stop, return_home, locate, clean_spot]
             grid_options: { columns: full }
           - type: picture-entity
-            entity: image.roborock_map   # CHANGE ME
+            entity: image.roborock_s7_map
             show_state: false
             show_name: false
             grid_options: { columns: full }
@@ -690,6 +769,8 @@ views:
                 name: Lamp off at night
               - entity: input_datetime.shabbos_lamp_on
                 name: Lamp on in the afternoon
+              - entity: input_number.clock_idle_minutes
+                name: Clock screen after idle (0 = off)
           - type: markdown
             content: >-
               On Shabbos and Yom Tov: vacuum, doorbell, camera and fridge
@@ -706,3 +787,16 @@ views:
               - calendar.jewish_calendar_yearly_events
             grid_options: { columns: full }
       - *nav
+
+  # ==========================================================
+  #  CLOCK - full-screen clock + zmanim (idle screen). Tap to go back.
+  # ==========================================================
+  - title: Clock
+    path: clock
+    icon: mdi:clock-time-four-outline
+    subview: true
+    back_path: /home-main/home
+    type: panel
+    cards:
+      - type: custom:shabbos-clock-card
+        tap_to_return: /home-main/home

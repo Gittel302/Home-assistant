@@ -18,6 +18,17 @@ input_boolean:
     name: "Shabbos lamp timer"
     icon: mdi:lamp
 
+input_number:
+  clock_idle_minutes:
+    name: "Clock screen after (minutes idle)"
+    icon: mdi:clock-outline
+    min: 0
+    max: 60
+    step: 1
+    initial: 5
+    mode: slider
+    unit_of_measurement: min
+
 input_datetime:
   shabbos_lamp_off:
     name: "Lamp off (night)"

@@ -25,19 +25,25 @@ automation:
     alias: "Kitchen: oven on while away"
     triggers:
       - trigger: state
-        entity_id: alarm_control_panel.simplisafe_home   # CHANGE ME
+        entity_id: alarm_control_panel.alarm_control_panel
         to: armed_away
     conditions:
-      - condition: not
+      - condition: state   # on Shabbos/Yom Tov the oven/warming center is often left on on purpose
+        entity_id: input_boolean.shabbos_mode
+        state: "off"
+      - condition: or
         conditions:
           - condition: state
-            entity_id: sensor.oven_operating_state   # CHANGE ME
-            state: ["off", "ready", "unavailable"]
+            entity_id: binary_sensor.samsung_range_tp1x_da_ks_range_0101x_running
+            state: "on"
+          - condition: numeric_state
+            entity_id: sensor.samsung_range_tp1x_da_ks_range_0101x_active_burners
+            above: 0
     actions:
       - action: notify.notify
         data:
           title: "Oven check"
-          message: "You left, but the oven looks like it's still on."
+          message: "You left, but the oven or a burner is still on."
 
   # --- Purifier: day / night modes ---------------------------
   - id: air_purifier_day

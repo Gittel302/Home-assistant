@@ -11,12 +11,7 @@ script:
     sequence:
       - action: alarm_control_panel.alarm_arm_away
         target:
-          entity_id: alarm_control_panel.simplisafe_home   # CHANGE ME
-      - action: switch.turn_off
-        target:
-          entity_id:
-            - switch.kasa_plug_1   # CHANGE ME
-            - switch.kasa_plug_2   # CHANGE ME
+          entity_id: alarm_control_panel.alarm_control_panel
 
   arriving_home:
     alias: "Arriving home"
@@ -24,7 +19,7 @@ script:
     sequence:
       - action: alarm_control_panel.alarm_disarm
         target:
-          entity_id: alarm_control_panel.simplisafe_home   # CHANGE ME
+          entity_id: alarm_control_panel.alarm_control_panel
         # SimpliSafe may ask for your PIN. Add it to secrets.yaml and use:
         # data:
         #   code: !secret simplisafe_pin
@@ -36,7 +31,7 @@ automation:
     mode: single
     triggers:
       - trigger: state
-        entity_id: alarm_control_panel.simplisafe_home   # CHANGE ME
+        entity_id: alarm_control_panel.alarm_control_panel
         to: triggered
     actions:
       - action: notify.notify
@@ -56,8 +51,7 @@ automation:
     triggers:
       - trigger: state
         entity_id:
-          - binary_sensor.smoke_detector     # CHANGE ME
-          - binary_sensor.smoke_co_detector  # CHANGE ME
+          - binary_sensor.hallway_smoke_and_carbon_monoxide_smoke
         to: "on"
     actions:
       - action: notify.notify
@@ -80,11 +74,8 @@ automation:
     alias: "Security: water leak or freeze"
     triggers:
       - trigger: state
-        entity_id: binary_sensor.water_sensor   # CHANGE ME
+        entity_id: binary_sensor.door_leak_moisture
         to: "on"
-      - trigger: numeric_state
-        entity_id: sensor.freeze_sensor_temperature   # CHANGE ME
-        below: 40
     actions:
       - action: notify.notify
         data:
@@ -98,8 +89,8 @@ automation:
     max_exceeded: silent
     triggers:
       - trigger: state
-        entity_id: binary_sensor.doorbell   # CHANGE ME
-        to: "on"
+        entity_id: event.front_door_camera_ring   # SimpliSafe doorbell press
+        not_to: ["unavailable", "unknown"]
     conditions:
       - condition: state   # paused on Shabbos / Yom Tov
         entity_id: input_boolean.shabbos_mode
@@ -112,23 +103,22 @@ automation:
 
   # --- Wyze motion while you're away -------------------------
   - id: security_camera_motion_away
-    alias: "Security: camera motion while away"
+    alias: "Security: motion while away"
     mode: single
     max_exceeded: silent
     triggers:
       - trigger: state
         entity_id:
-          - binary_sensor.wyze_cam_1_motion   # CHANGE ME
-          - binary_sensor.wyze_cam_2_motion   # CHANGE ME
-          - binary_sensor.wyze_cam_3_motion   # CHANGE ME
-          - binary_sensor.wyze_cam_4_motion   # CHANGE ME
+          - binary_sensor.dining_room_motion_v2_motion
+          - binary_sensor.master_br_motion_v2_motion
+          - binary_sensor.bedroom_motion_v2_motion
         to: "on"
     conditions:
       - condition: state   # paused on Shabbos / Yom Tov
         entity_id: input_boolean.shabbos_mode
         state: "off"
       - condition: state
-        entity_id: alarm_control_panel.simplisafe_home   # CHANGE ME
+        entity_id: alarm_control_panel.alarm_control_panel
         state: armed_away
     actions:
       - action: notify.notify
