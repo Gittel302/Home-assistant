@@ -469,11 +469,16 @@ if (!customElements.get("greeting-card")) customElements.define("greeting-card",
     return null;
   };
   const openAssist = () => {
+    // Ask Home Assistant itself to open the Assist chat (same as the built-in "assist" tap action)
     const ha = document.querySelector("home-assistant");
+    const target = deepFind(ha, (el) => el.tagName === "HUI-CARD") || deepFind(ha, (el) => el.tagName === "HUI-ROOT");
+    if (target) {
+      target.dispatchEvent(new CustomEvent("hass-action", { bubbles: true, composed: true,
+        detail: { config: { tap_action: { action: "assist" } }, action: "tap" } }));
+      return;
+    }
     const btn = deepFind(ha, (el) => el.tagName === "HA-ICON-BUTTON" && /assist/i.test(el.label || el.getAttribute("label") || ""));
-    if (btn) { btn.click(); return; }
-    // fallback: Home Assistant's keyboard shortcut for Assist
-    document.dispatchEvent(new KeyboardEvent("keydown", { key: "a", bubbles: true, composed: true }));
+    if (btn) btn.click();
   };
   const make = () => {
     if (document.getElementById("gittel-chat-fab")) return;
