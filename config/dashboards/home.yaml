@@ -44,33 +44,6 @@ views:
             icon: mdi:home-heart
             icon_color: indigo
             grid_options: { columns: full }
-          - type: custom:mushroom-chips-card
-            alignment: start
-            chips:
-              - type: template
-                entity: alarm_control_panel.alarm_control_panel
-                icon: "{{ 'mdi:shield-lock' if not is_state('alarm_control_panel.alarm_control_panel','disarmed') else 'mdi:shield-off-outline' }}"
-                icon_color: "{{ 'red' if is_state('alarm_control_panel.alarm_control_panel','triggered') else 'green' if not is_state('alarm_control_panel.alarm_control_panel','disarmed') else 'grey' }}"
-                content: "{{ states('alarm_control_panel.alarm_control_panel') | replace('_',' ') | capitalize }}"
-                tap_action: { action: more-info, entity: alarm_control_panel.alarm_control_panel }
-              - type: template
-                entity: binary_sensor.hallway_smoke_and_carbon_monoxide_smoke
-                tap_action: { action: more-info }
-                icon: mdi:smoke-detector-variant
-                icon_color: "{{ 'red' if is_state('binary_sensor.hallway_smoke_and_carbon_monoxide_smoke','on') else 'green' }}"
-                content: "{{ 'SMOKE / CO!' if is_state('binary_sensor.hallway_smoke_and_carbon_monoxide_smoke','on') else 'No smoke' }}"
-              - type: template
-                entity: binary_sensor.front_door_entry_door
-                tap_action: { action: more-info }
-                icon: mdi:door
-                icon_color: "{{ 'orange' if is_state('binary_sensor.front_door_entry_door','on') else 'grey' }}"
-                content: "Front door {{ 'open' if is_state('binary_sensor.front_door_entry_door','on') else 'closed' }}"
-              - type: weather
-                entity: weather.home
-                tap_action: { action: more-info }
-                show_conditions: true
-                show_temperature: true
-            grid_options: { columns: 6 }
 
       # ---- Shortcuts: square tiles ----
       - type: grid
@@ -182,12 +155,20 @@ views:
             name: Doorbell
             icon: mdi:doorbell-video
             secondary_info: last-changed
-            grid_options: { columns: 6 }
+            grid_options: { columns: 4 }
           - type: custom:mushroom-entity-card
             entity: binary_sensor.door_leak_moisture
             name: Leak
             icon: mdi:water-alert
-            grid_options: { columns: 6 }
+            grid_options: { columns: 4 }
+          - type: custom:mushroom-template-card
+            entity: binary_sensor.hallway_smoke_and_carbon_monoxide_smoke
+            primary: Smoke
+            secondary: "{{ 'ALARM!' if is_state(entity,'on') else 'Clear' }}"
+            icon: mdi:smoke-detector-variant
+            icon_color: "{{ 'red' if is_state(entity,'on') else 'green' }}"
+            tap_action: { action: more-info }
+            grid_options: { columns: 4 }
 
       # ---- Devices ----
       - type: grid
