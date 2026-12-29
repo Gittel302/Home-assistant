@@ -48,6 +48,6 @@ logger:
   default: warning
 
 # Keep anything made in the Home Assistant UI (automations, scripts, scenes)
-automation ui: !include automations.yaml
+automation: !include automations.yaml
 script: !include scripts.yaml
 scene: !include scenes.yaml
