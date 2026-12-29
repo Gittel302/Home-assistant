@@ -61,7 +61,7 @@ views:
                 icon_color: "{{ 'orange' if is_state('binary_sensor.front_door_entry_door','on') else 'grey' }}"
                 content: "Door {{ 'open' if is_state('binary_sensor.front_door_entry_door','on') else 'closed' }}"
               - type: weather
-                entity: weather.forecast_home
+                entity: weather.home
                 show_conditions: true
                 show_temperature: true
             grid_options: { columns: 6 }
@@ -140,16 +140,6 @@ views:
             icon_color: cyan
             layout: vertical
             tap_action: { action: url, url_path: "https://webapp.simplisafe.com/" }
-            grid_options: { columns: 3, rows: auto }
-            card_mod:
-              style: |
-                ha-card { aspect-ratio: 1 / 1; justify-content: center; }
-          - type: custom:mushroom-template-card
-            primary: "Kitchen"
-            icon: mdi:stove
-            icon_color: orange
-            layout: vertical
-            tap_action: { action: navigate, navigation_path: /home-main/kitchen }
             grid_options: { columns: 3, rows: auto }
             card_mod:
               style: |
@@ -245,7 +235,7 @@ views:
             heading_style: subtitle
             icon: mdi:weather-partly-cloudy
           - type: weather-forecast
-            entity: weather.forecast_home
+            entity: weather.home
             show_current: true
             show_forecast: true
             forecast_type: daily
