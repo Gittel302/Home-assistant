@@ -109,7 +109,94 @@ views:
             forecast_type: daily
             forecast_slots: 5
             grid_options: { columns: full }
-      # ---- SHORTCUTS: compact pill buttons. Add one: copy a chip below ----
+      # ---- SHORTCUTS: small square tiles. Add one: copy a tile below ----
+      - type: grid
+        column_span: 3
+        visibility:
+          - condition: state
+            entity: input_boolean.shabbos_mode
+            state: "off"
+        cards:
+          - type: heading
+            heading: Shortcuts
+            heading_style: subtitle
+          - type: custom:mushroom-template-card
+            primary: "Leaving"
+            icon: mdi:exit-run
+            icon_color: red
+            layout: vertical
+            tap_action: { action: perform-action, perform_action: script.leaving_home, confirmation: { text: "Arm the alarm?" } }
+            grid_options: { columns: 2, rows: 2 }
+            card_mod:
+              style: |
+                ha-card { aspect-ratio: 1 / 1; display:flex; justify-content:center; padding: 6px !important; }
+                mushroom-shape-icon { --icon-size: 34px; }
+          - type: custom:mushroom-template-card
+            primary: "I'm home"
+            icon: mdi:home-import-outline
+            icon_color: green
+            layout: vertical
+            tap_action: { action: perform-action, perform_action: script.arriving_home }
+            grid_options: { columns: 2, rows: 2 }
+            card_mod:
+              style: |
+                ha-card { aspect-ratio: 1 / 1; display:flex; justify-content:center; padding: 6px !important; }
+                mushroom-shape-icon { --icon-size: 34px; }
+          - type: custom:mushroom-template-card
+            primary: "Clock"
+            icon: mdi:clock-time-four-outline
+            icon_color: amber
+            layout: vertical
+            tap_action: { action: navigate, navigation_path: /home-main/clock }
+            grid_options: { columns: 2, rows: 2 }
+            card_mod:
+              style: |
+                ha-card { aspect-ratio: 1 / 1; display:flex; justify-content:center; padding: 6px !important; }
+                mushroom-shape-icon { --icon-size: 34px; }
+          - type: custom:mushroom-template-card
+            primary: "Shabbos"
+            icon: mdi:candle
+            icon_color: amber
+            layout: vertical
+            tap_action: { action: navigate, navigation_path: /home-main/luach }
+            grid_options: { columns: 2, rows: 2 }
+            card_mod:
+              style: |
+                ha-card { aspect-ratio: 1 / 1; display:flex; justify-content:center; padding: 6px !important; }
+                mushroom-shape-icon { --icon-size: 34px; }
+          - type: custom:mushroom-template-card
+            primary: "Zing"
+            icon: mdi:music-circle
+            icon_color: pink
+            layout: vertical
+            tap_action: { action: navigate, navigation_path: /home-main/music }
+            grid_options: { columns: 2, rows: 2 }
+            card_mod:
+              style: |
+                ha-card { aspect-ratio: 1 / 1; display:flex; justify-content:center; padding: 6px !important; }
+                mushroom-shape-icon { --icon-size: 34px; }
+          - type: custom:mushroom-template-card
+            primary: "Cameras"
+            icon: mdi:cctv
+            icon_color: blue
+            layout: vertical
+            tap_action: { action: navigate, navigation_path: /home-main/cameras }
+            grid_options: { columns: 2, rows: 2 }
+            card_mod:
+              style: |
+                ha-card { aspect-ratio: 1 / 1; display:flex; justify-content:center; padding: 6px !important; }
+                mushroom-shape-icon { --icon-size: 34px; }
+          - type: custom:mushroom-template-card
+            primary: "New"
+            icon: mdi:plus
+            icon_color: grey
+            layout: vertical
+            tap_action: { action: navigate, navigation_path: /config/script/edit/new }
+            grid_options: { columns: 2, rows: 2 }
+            card_mod:
+              style: |
+                ha-card { aspect-ratio: 1 / 1; display:flex; justify-content:center; padding: 6px !important; }
+                mushroom-shape-icon { --icon-size: 34px; }
       - type: grid
         column_span: 3
         visibility:
