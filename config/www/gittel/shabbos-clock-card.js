@@ -11,21 +11,57 @@
  */
 const J = "sensor.jewish_calendar_";
 const DEFAULT_ZMANIM = [
-  { entity: J + "halachic_dawn_alot_hashachar", name: "Alos HaShachar" },
-  { entity: J + "earliest_time_for_talit_and_tefillin", name: "Talis & Tefillin" },
-  { entity: J + "halachic_sunrise_netz_hachama", name: "Netz" },
-  { entity: J + "latest_time_for_shma_mg_a", name: "Shma \u00b7 MGA 72" },
-  { entity: J + "latest_time_for_shma_gr_a", name: "Shma \u00b7 GRA" },
-  { entity: J + "latest_time_for_tefilla_mg_a", name: "Tefillah \u00b7 MGA 72" },
-  { entity: J + "latest_time_for_tefilla_gr_a", name: "Tefillah \u00b7 GRA" },
-  { entity: J + "halachic_midday_chatzot_hayom", name: "Chatzos" },
-  { entity: J + "mincha_gedola", name: "Mincha Gedolah" },
-  { entity: J + "mincha_ketana", name: "Mincha Ketanah" },
-  { entity: J + "plag_hamincha", name: "Plag HaMincha" },
-  { entity: J + "sunset_shkia", name: "Shkiah" },
-  { entity: J + "nightfall_t_set_hakochavim", name: "Tzeis" },
-  { entity: "sensor.tzeis_rabbeinu_tam_72", name: "Rabbeinu Tam 72" },
+  { entity: J + "halachic_dawn_alot_hashachar", name: "Alos HaShachar", he: "עלות השחר" },
+  { entity: J + "earliest_time_for_talit_and_tefillin", name: "Talis & Tefillin", he: "טלית ותפילין" },
+  { entity: J + "halachic_sunrise_netz_hachama", name: "Netz", he: "הנץ החמה" },
+  { entity: J + "latest_time_for_shma_mg_a", name: "Shma \u00b7 MGA 72", he: "סוף זמן ק״ש · מג״א" },
+  { entity: J + "latest_time_for_shma_gr_a", name: "Shma \u00b7 GRA", he: "סוף זמן ק״ש · גר״א" },
+  { entity: J + "latest_time_for_tefilla_mg_a", name: "Tefillah \u00b7 MGA 72", he: "סוף זמן תפילה · מג״א" },
+  { entity: J + "latest_time_for_tefilla_gr_a", name: "Tefillah \u00b7 GRA", he: "סוף זמן תפילה · גר״א" },
+  { entity: J + "halachic_midday_chatzot_hayom", name: "Chatzos", he: "חצות" },
+  { entity: J + "mincha_gedola", name: "Mincha Gedolah", he: "מנחה גדולה" },
+  { entity: J + "mincha_ketana", name: "Mincha Ketanah", he: "מנחה קטנה" },
+  { entity: J + "plag_hamincha", name: "Plag HaMincha", he: "פלג המנחה" },
+  { entity: J + "sunset_shkia", name: "Shkiah", he: "שקיעה" },
+  { entity: J + "nightfall_t_set_hakochavim", name: "Tzeis", he: "צאת הכוכבים" },
+  { entity: "sensor.tzeis_rabbeinu_tam_72", name: "Rabbeinu Tam 72", he: "רבינו תם" },
 ];
+
+const PARSHA_HE = {bereshit:"בראשית",bereishit:"בראשית",noach:"נח",lechlecha:"לך לך",vayera:"וירא",chayeisara:"חיי שרה",chayeisarah:"חיי שרה",toldot:"תולדות",vayetzei:"ויצא",vayishlach:"וישלח",vayeshev:"וישב",miketz:"מקץ",vayigash:"ויגש",vayechi:"ויחי",
+shemot:"שמות",vaera:"וארא",bo:"בא",beshalach:"בשלח",yitro:"יתרו",mishpatim:"משפטים",terumah:"תרומה",tetzaveh:"תצוה",kitisa:"כי תשא",vayakhel:"ויקהל",pekudei:"פקודי",
+vayikra:"ויקרא",tzav:"צו",shmini:"שמיני",shemini:"שמיני",tazria:"תזריע",metzora:"מצורע",achreimot:"אחרי מות",acharemot:"אחרי מות",kedoshim:"קדושים",emor:"אמור",behar:"בהר",bechukotai:"בחקתי",
+bamidbar:"במדבר",nasso:"נשא",naso:"נשא",behaalotcha:"בהעלותך",shlach:"שלח",shelach:"שלח",korach:"קרח",chukat:"חקת",balak:"בלק",pinchas:"פינחס",matot:"מטות",masei:"מסעי",
+devarim:"דברים",vaetchanan:"ואתחנן",eikev:"עקב",reeh:"ראה",shoftim:"שופטים",kiteitzei:"כי תצא",kitetzei:"כי תצא",kitavo:"כי תבוא",nitzavim:"נצבים",vayeilech:"וילך",vayelech:"וילך",haazinu:"האזינו",vezothaberakha:"וזאת הברכה",vezothaberachah:"וזאת הברכה"};
+function parshaHe(en) {
+  if (!en) return "";
+  const k = (x) => x.toLowerCase().replace(/[^a-z]/g, "");
+  if (PARSHA_HE[k(en)]) return PARSHA_HE[k(en)];
+  const parts = en.split(/[-–]/).map((x) => PARSHA_HE[k(x)]);
+  return parts.every(Boolean) ? parts.join("־") : en;
+}
+function gematria(n) {
+  const ones = ["", "א", "ב", "ג", "ד", "ה", "ו", "ז", "ח", "ט"];
+  const tens = ["", "י", "כ", "ל", "מ", "נ", "ס", "ע", "פ", "צ"];
+  const hund = ["", "ק", "ר", "ש", "ת", "תק", "תר", "תש", "תת", "תתק"];
+  let str = hund[Math.floor(n / 100) % 10];
+  const r = n % 100;
+  if (r === 15) str += "טו"; else if (r === 16) str += "טז";
+  else str += tens[Math.floor(r / 10)] + ones[r % 10];
+  return str.length > 1 ? str.slice(0, -1) + "״" + str.slice(-1) : str + "׳";
+}
+function hebrewDate(d) {
+  try {
+    const parts = new Intl.DateTimeFormat("en-u-ca-hebrew", { day: "numeric", month: "long", year: "numeric" }).formatToParts(d);
+    const get = (t) => (parts.find((p) => p.type === t) || {}).value;
+    const day = parseInt(get("day"), 10), year = parseInt(get("year"), 10);
+    const monthEn = (get("month") || "").toLowerCase().replace(/[^a-z0-9 ]/g, "");
+    const M = { tishri: "תשרי", heshvan: "חשון", kislev: "כסלו", tevet: "טבת", shevat: "שבט", adar: "אדר",
+      "adar i": "אדר א׳", "adar ii": "אדר ב׳", nisan: "ניסן", iyar: "אייר", sivan: "סיון", tamuz: "תמוז", av: "אב", elul: "אלול" };
+    const m = M[monthEn] || M[monthEn.replace(/ i+$/, "")] || "";
+    if (!day || !year || !m) return "";
+    return gematria(day) + " " + m + " " + gematria(year % 1000);
+  } catch (e) { return ""; }
+}
 
 const CSS = `
 :host { display:block; }
@@ -39,7 +75,7 @@ const CSS = `
 .grid { display:grid; grid-template-columns: 1fr; gap: clamp(16px, 3cqi, 36px); align-items:center; }
 @container (min-width: 900px) { .grid { grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); } }
 .head { text-align:center; margin-bottom: clamp(8px, 2cqi, 20px); }
-.greet { font-size: clamp(22px, 4.2cqi, 40px); font-weight:600; letter-spacing:.02em; color:#f3d9a4; }
+.greet { font-size: clamp(26px, 5cqi, 48px); font-weight:600; letter-spacing:.02em; color:#f3d9a4; }
 .sub { font-size: clamp(14px, 2.2cqi, 20px); opacity:.7; margin-top:4px; }
 .clockbox { display:flex; justify-content:center; }
 svg.clock { width: min(100%, 78vh, 620px); height:auto; aspect-ratio:1; display:block; }
@@ -48,8 +84,10 @@ svg.clock { width: min(100%, 78vh, 620px); height:auto; aspect-ratio:1; display:
 .times { display:grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
 .z { background: rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.06); border-radius: 16px;
   padding: 12px 14px; display:flex; flex-direction:column; gap:2px; transition: all .3s; }
+.he .z, .he .head { direction: rtl; }
+.he .z .t { text-align: right; }
 .z .n { font-size: 13px; opacity:.65; letter-spacing:.02em; }
-.z .t { font-size: clamp(20px, 2.6cqi, 26px); font-weight:500; font-variant-numeric: tabular-nums; }
+.z .t { direction: ltr; unicode-bidi: isolate; text-align: start; font-size: clamp(20px, 2.6cqi, 26px); font-weight:500; font-variant-numeric: tabular-nums; }
 .z.past { opacity:.38; }
 .z.next { background: rgba(243,217,164,.12); border-color: rgba(243,217,164,.55);
   box-shadow: 0 0 24px rgba(243,217,164,.15); }
@@ -67,6 +105,7 @@ function fmt(d) {
 class ShabbosClockCard extends HTMLElement {
   setConfig(config) {
     this._config = config || {};
+    this._he = this._config.lang !== "en";
     this._zmanim = Array.isArray(this._config.zmanim) ? this._config.zmanim : DEFAULT_ZMANIM;
     if (!this.shadowRoot) this._build();
   }
@@ -101,7 +140,7 @@ class ShabbosClockCard extends HTMLElement {
     const style = document.createElement("style");
     style.textContent = CSS;
     root.appendChild(style);
-    const wrap = this._el("div", "wrap", root);
+    const wrap = this._el("div", "wrap" + (this._he ? " he" : ""), root);
     const head = this._el("div", "head", wrap);
     this._greet = this._el("div", "greet", head);
     this._sub = this._el("div", "sub", head);
@@ -145,8 +184,8 @@ class ShabbosClockCard extends HTMLElement {
     // ---- zmanim ----
     const right = this._el("div", "", grid);
     this._bigRow = this._el("div", "big", right);
-    this._candle = this._mkZ(this._bigRow, "Candle lighting");
-    this._havdalah = this._mkZ(this._bigRow, "Havdalah");
+    this._candle = this._mkZ(this._bigRow, this._he ? "הדלקת נרות" : "Candle lighting");
+    this._havdalah = this._mkZ(this._bigRow, this._he ? "הבדלה" : "Havdalah");
     this._list = this._el("div", "times", right);
     this._items = [];
   }
@@ -174,23 +213,36 @@ class ShabbosClockCard extends HTMLElement {
     if (!this._hass || !this._list) return;
     const holiday = this._str(J + "holiday");
     const yt = holiday !== "";
-    this._greet.textContent = this._hass.states["binary_sensor.jewish_calendar_issur_melacha_in_effect"]?.state === "on"
-      ? (yt ? "Gut Yom Tov" : "Gut Shabbos") : "Zmanim";
-    const parts = [this._str(J + "date")];
+    const onShabbos = this._hass.states["binary_sensor.jewish_calendar_issur_melacha_in_effect"]?.state === "on";
     const parsha = this._str(J + "weekly_torah_portion");
-    if (parsha) parts.push("Parshas " + parsha);
-    if (holiday) parts.push(holiday);
-    this._sub.textContent = parts.filter(Boolean).join("  \u00b7  ");
+    if (this._he) {
+      this._greet.textContent = onShabbos ? (yt ? "גוט יום טוב" : "גוט שבת") : "זמני היום";
+      // Hebrew date turns over at shkiah
+      const now = new Date(), shkia = this._time(J + "sunset_shkia");
+      const d = new Date(now); if (shkia && now > shkia) d.setDate(d.getDate() + 1);
+      const parts = [hebrewDate(d) || this._str(J + "date")];
+      if (parsha) parts.push("פרשת " + parshaHe(parsha));
+      if (holiday) parts.push(holiday);
+      this._sub.textContent = parts.filter(Boolean).join("  \u00b7  ");
+    } else {
+      this._greet.textContent = onShabbos ? (yt ? "Gut Yom Tov" : "Gut Shabbos") : "Zmanim";
+      const parts = [this._str(J + "date")];
+      if (parsha) parts.push("Parshas " + parsha);
+      if (holiday) parts.push(holiday);
+      this._sub.textContent = parts.filter(Boolean).join("  \u00b7  ");
+    }
 
     const c = this._time(J + "upcoming_candle_lighting");
     const h = this._time(J + "upcoming_havdalah");
-    this._candle.t.textContent = c ? c.toLocaleDateString([], { weekday: "short" }) + " " + fmt(c) : "—";
-    this._havdalah.t.textContent = h ? h.toLocaleDateString([], { weekday: "short" }) + " " + fmt(h) : "—";
+    const day = (x) => x.toLocaleDateString(this._he ? "he" : [], { weekday: this._he ? "long" : "short" });
+    const lbl = (o, base, x) => { o.n.textContent = x ? base + "  \u00b7  " + day(x) : base; o.t.textContent = x ? fmt(x) : "\u2014"; };
+    lbl(this._candle, this._he ? "הדלקת נרות" : "Candle lighting", c);
+    lbl(this._havdalah, this._he ? "הבדלה" : "Havdalah", h);
 
     // rebuild list only if the set of entries changed
     if (this._items.length !== this._zmanim.length) {
       this._list.textContent = "";
-      this._items = this._zmanim.map((zz) => this._mkZ(this._list, zz.name || zz.entity));
+      this._items = this._zmanim.map((zz) => this._mkZ(this._list, (this._he && zz.he) || zz.name || zz.entity));
     }
     this._zmanim.forEach((zz, i) => {
       const d = this._time(zz.entity);
@@ -233,7 +285,7 @@ class ShabbosClockCard extends HTMLElement {
     if (next) {
       next.z.classList.add("next");
       const left = Math.round((next.date - now) / 60000);
-      next.i.textContent = left >= 60 ? `in ${Math.floor(left / 60)}h ${left % 60}m` : `in ${left} min`;
+      next.i.textContent = left >= 60 ? (this._he ? `בעוד ${Math.floor(left / 60)}:${String(left % 60).padStart(2,"0")}` : `in ${Math.floor(left / 60)}h ${left % 60}m`) : (this._he ? `בעוד ${left} דק׳` : `in ${left} min`);
     }
   }
 }
