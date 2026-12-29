@@ -25,70 +25,9 @@ views:
             entity: input_boolean.shabbos_mode
             state: "on"
         cards:
-          - type: custom:mushroom-template-card
-            primary: "{{ 'Gut Yom Tov' if states('sensor.jewish_calendar_holiday') not in ['','unknown','unavailable'] else 'Gut Shabbos' }}"
-            secondary: >-
-              {{ states('sensor.jewish_calendar_date') }} · Parshas {{ states('sensor.jewish_calendar_weekly_torah_portion') }}
-              {% if states('sensor.jewish_calendar_holiday') not in ['','unknown','unavailable'] %} · {{ states('sensor.jewish_calendar_holiday') }}{% endif %}
-            icon: mdi:candle
-            icon_color: amber
+          - type: custom:shabbos-clock-card
             grid_options: { columns: full }
-          - type: custom:mushroom-template-card
-            primary: >-
-              {% set h = states('sensor.jewish_calendar_upcoming_havdalah') %}
-              Havdalah {{ as_timestamp(h) | timestamp_custom('%-I:%M %p') if h not in ['unknown','unavailable'] else '' }}
-            secondary: >-
-              {% set rt = states('sensor.tzeis_rabbeinu_tam_72') %}
-              Rabbeinu Tam (72) {{ as_timestamp(rt) | timestamp_custom('%-I:%M %p') if rt not in ['unknown','unavailable'] else '' }}
-            icon: mdi:weather-night
-            icon_color: indigo
-            grid_options: { columns: full }
-          - type: entities
-            title: Zmanim
-            entities:
-              - entity: sensor.jewish_calendar_halachic_dawn_alot_hashachar
-                name: Alos HaShachar
-                format: time
-              - entity: sensor.jewish_calendar_earliest_time_for_talit_and_tefillin
-                name: Talis & Tefillin
-                format: time
-              - entity: sensor.jewish_calendar_halachic_sunrise_netz_hachama
-                name: Netz HaChamah
-                format: time
-              - entity: sensor.jewish_calendar_latest_time_for_shma_mg_a
-                name: Sof Zman Shma · MGA (72)
-                format: time
-              - entity: sensor.jewish_calendar_latest_time_for_shma_gr_a
-                name: Sof Zman Shma · GRA
-                format: time
-              - entity: sensor.jewish_calendar_latest_time_for_tefilla_mg_a
-                name: Sof Zman Tefillah · MGA (72)
-                format: time
-              - entity: sensor.jewish_calendar_latest_time_for_tefilla_gr_a
-                name: Sof Zman Tefillah · GRA
-                format: time
-              - entity: sensor.jewish_calendar_halachic_midday_chatzot_hayom
-                name: Chatzos
-                format: time
-              - entity: sensor.jewish_calendar_mincha_gedola
-                name: Mincha Gedolah
-                format: time
-              - entity: sensor.jewish_calendar_mincha_ketana
-                name: Mincha Ketanah
-                format: time
-              - entity: sensor.jewish_calendar_plag_hamincha
-                name: Plag HaMincha
-                format: time
-              - entity: sensor.jewish_calendar_sunset_shkia
-                name: Shkiah
-                format: time
-              - entity: sensor.jewish_calendar_nightfall_t_set_hakochavim
-                name: Tzeis HaKochavim
-                format: time
-              - entity: sensor.tzeis_rabbeinu_tam_72
-                name: Tzeis · Rabbeinu Tam (72)
-                format: time
-            grid_options: { columns: full }
+
       # ---- Greeting + status chips ----
       - type: grid
         visibility:
@@ -598,6 +537,11 @@ views:
     type: sections
     max_columns: 3
     sections:
+      - type: grid
+        column_span: 3
+        cards:
+          - type: custom:shabbos-clock-card
+            grid_options: { columns: full }
       - type: grid
         cards:
           - type: heading
