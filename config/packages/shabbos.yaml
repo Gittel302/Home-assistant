@@ -45,10 +45,8 @@ automation:
   - id: ui_dark_theme_default
     alias: "UI: dark theme everywhere"
     triggers:
-      - trigger: homeassistant
+      - trigger: homeassistant   # once at startup only (a themes_updated trigger would loop)
         event: start
-      - trigger: event
-        event_type: themes_updated
     actions:
       - action: frontend.set_theme
         data: { name: "Midnight Glass" }
