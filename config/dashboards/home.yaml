@@ -40,10 +40,12 @@ views:
           - type: custom:mushroom-template-card
             primary: >-
               {% set h = now().hour %}{{ 'Good morning' if h < 12 else 'Good afternoon' if h < 18 else 'Good evening' }}
-            secondary: "{{ now().strftime('%A, %B %-d') }} · {{ states('sensor.jewish_calendar_date') }}"
+            secondary: "{{ now().strftime('%A, %B %-d') }}"
             icon: mdi:home-heart
             icon_color: indigo
-            grid_options: { columns: full }
+            grid_options: { columns: 8 }
+          - type: custom:hebrew-date-card
+            grid_options: { columns: 4 }
 
       # ---- Shortcuts: square tiles ----
       - type: grid

@@ -388,3 +388,34 @@ if (!customElements.get("shabbos-clock-card")) {
 
 /* load companion cards that live in their own files */
 import("/local/gittel/precip-card.js").catch(() => {});
+
+/* ---------- hebrew-date-card: today's Hebrew date in Hebrew letters (turns over at shkiah) ---------- */
+class HebrewDateCard extends HTMLElement {
+  setConfig(c) {
+    this._c = c || {};
+    if (!this.shadowRoot) {
+      const r = this.attachShadow({ mode: "open" });
+      const st = document.createElement("style");
+      st.textContent = `:host{display:block;height:100%}
+        .w{height:100%;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;align-items:flex-end;
+          padding:10px 16px;border-radius:18px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.08);
+          color:#EEF2FA;font-family:Inter,system-ui,sans-serif;direction:rtl;text-align:right}
+        .d{font-size:18px;font-weight:600;color:#f3d9a4}.p{font-size:12.5px;opacity:.7;margin-top:2px}`;
+      r.appendChild(st);
+      const w = document.createElement("div"); w.className = "w"; r.appendChild(w);
+      this._d = document.createElement("div"); this._d.className = "d"; w.appendChild(this._d);
+      this._p = document.createElement("div"); this._p.className = "p"; w.appendChild(this._p);
+    }
+  }
+  getCardSize() { return 1; }
+  getGridOptions() { return { columns: 4, rows: 1 }; }
+  set hass(h) {
+    const st = (e) => { const x = h.states[e]; return x && !["unknown", "unavailable", ""].includes(x.state) ? x.state : ""; };
+    const now = new Date(); const sk = st(J + "sunset_shkia");
+    const d = new Date(now); if (sk && now > new Date(sk)) d.setDate(d.getDate() + 1);
+    this._d.textContent = hebrewDate(d) || st(J + "date");
+    const parsha = st(J + "weekly_torah_portion");
+    this._p.textContent = parsha ? "פרשת " + parshaHe(parsha) : "";
+  }
+}
+if (!customElements.get("hebrew-date-card")) customElements.define("hebrew-date-card", HebrewDateCard);
