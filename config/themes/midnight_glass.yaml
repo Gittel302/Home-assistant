@@ -24,8 +24,16 @@ Midnight Glass:
 
   # Cards - frosted glass
   ha-card-background: "rgba(255,255,255,0.055)"
-  card-background-color: "rgba(255,255,255,0.055)"
-  ha-card-border-radius: "22px"
+  # Pop-ups, menus and dropdowns: SOLID so text behind never shows through
+  card-background-color: "#141A28"
+  mdc-theme-surface: "#141A28"
+  ha-dialog-surface-background: "#141A28"
+  ha-dialog-border-radius: "20px"
+  mdc-dialog-scrim-color: "rgba(0,0,0,0.65)"
+  dialog-backdrop-filter: "blur(6px)"
+  more-info-header-background: "#141A28"
+  input-fill-color: "rgba(255,255,255,0.06)"
+  ha-card-border-radius: "18px"
   ha-card-border-width: "1px"
   ha-card-border-color: "rgba(255,255,255,0.08)"
   ha-card-box-shadow: "0 8px 30px rgba(0,0,0,0.25)"
@@ -51,16 +59,16 @@ Midnight Glass:
   info-color: "#60A5FA"
 
   # Mushroom
-  mush-spacing: "12px"
-  mush-card-primary-font-size: "15px"
-  mush-card-secondary-font-size: "12.5px"
+  mush-spacing: "9px"
+  mush-card-primary-font-size: "14px"
+  mush-card-secondary-font-size: "12px"
   mush-card-primary-font-weight: "600"
-  mush-icon-size: "42px"
-  mush-icon-border-radius: "14px"
+  mush-icon-size: "36px"
+  mush-icon-border-radius: "12px"
   mush-control-border-radius: "14px"
   mush-chip-background: "rgba(255,255,255,0.07)"
   mush-chip-border-radius: "999px"
-  mush-chip-height: "34px"
+  mush-chip-height: "30px"
 
   # Bubble Card bottom bar
   bubble-main-background-color: "rgba(20,26,40,0.72)"
@@ -78,4 +86,5 @@ Midnight Glass:
     ha-card:active { transform: scale(0.98); }
   # Comfortable phone layout: safe-area padding at the bottom for the tab bar
   card-mod-view: |
-    hui-sections-view { padding-bottom: calc(env(safe-area-inset-bottom) + 90px); }
+    hui-sections-view { padding-bottom: calc(env(safe-area-inset-bottom) + 90px);
+      --row-gap: 6px; --column-gap: 8px; --row-height: 50px; }
