@@ -93,6 +93,61 @@ views:
             grid_options: { columns: full }
 
       # ---- Security ----
+
+      # ---- SHORTCUTS: one-tap buttons. Add one: pin any script/scene here ----
+      - type: grid
+        column_span: 3
+        visibility:
+          - condition: state
+            entity: input_boolean.shabbos_mode
+            state: "off"
+        cards:
+          - type: heading
+            heading: Shortcuts
+            icon: mdi:gesture-tap-button
+            badges: []
+          - type: custom:mushroom-template-card
+            primary: Leaving
+            icon: mdi:exit-run
+            icon_color: red
+            layout: vertical
+            tap_action: { action: perform-action, perform_action: script.leaving_home, confirmation: { text: 'Arm the alarm and turn off the plugs?' } }
+            grid_options: { columns: 3 }
+          - type: custom:mushroom-template-card
+            primary: I'm home
+            icon: mdi:home-import-outline
+            icon_color: green
+            layout: vertical
+            tap_action: { action: perform-action, perform_action: script.arriving_home }
+            grid_options: { columns: 3 }
+          - type: custom:mushroom-template-card
+            primary: Shabbos
+            icon: mdi:candle
+            icon_color: amber
+            layout: vertical
+            tap_action: { action: navigate, navigation_path: /home-main/luach }
+            grid_options: { columns: 3 }
+          - type: custom:mushroom-template-card
+            primary: Zing
+            icon: mdi:music-circle
+            icon_color: pink
+            layout: vertical
+            tap_action: { action: navigate, navigation_path: /home-main/music }
+            grid_options: { columns: 3 }
+          - type: custom:mushroom-template-card
+            primary: Cameras
+            icon: mdi:cctv
+            icon_color: blue
+            layout: vertical
+            tap_action: { action: navigate, navigation_path: /home-main/cameras }
+            grid_options: { columns: 3 }
+          - type: custom:mushroom-template-card
+            primary: New shortcut
+            icon: mdi:plus
+            icon_color: grey
+            layout: vertical
+            tap_action: { action: navigate, navigation_path: /config/script/edit/new }
+            grid_options: { columns: 3 }
       - type: grid
         visibility:
           - condition: state
