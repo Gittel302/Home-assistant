@@ -30,7 +30,31 @@ input_datetime:
     has_time: true
     initial: "16:00:00"
 
+template:
+  - sensor:
+      - name: "Tzeis Rabbeinu Tam 72"
+        unique_id: tzeis_rabbeinu_tam_72
+        device_class: timestamp
+        icon: mdi:weather-night
+        state: >-
+          {% set s = states('sensor.jewish_calendar_sunset_shkia') %}
+          {{ (as_datetime(s) + timedelta(minutes=72)).isoformat() if s not in ['unknown','unavailable'] else none }}
+
 automation:
+  # --- Dark "Midnight Glass" look on every screen ------------
+  - id: ui_dark_theme_default
+    alias: "UI: dark theme everywhere"
+    triggers:
+      - trigger: homeassistant
+        event: start
+      - trigger: event
+        event_type: themes_updated
+    actions:
+      - action: frontend.set_theme
+        data: { name: "Midnight Glass" }
+      - action: frontend.set_theme
+        data: { name: "Midnight Glass", mode: dark }
+
   # --- Start / end, from the calendar -----------------------
   - id: shabbos_start
     alias: "Shabbos: start at candle lighting"
