@@ -242,6 +242,22 @@ views:
             forecast_slots: 5
             grid_options: { columns: full }
 
+      # ---- Hour-by-hour weather strip (bottom) ----
+      - type: grid
+        column_span: 3
+        visibility:
+          - condition: state
+            entity: input_boolean.shabbos_mode
+            state: "off"
+        cards:
+          - type: weather-forecast
+            entity: weather.home
+            show_current: false
+            show_forecast: true
+            forecast_type: hourly
+            forecast_slots: 12
+            grid_options: { columns: full }
+
       # ---- Temperature (appears once Resideo is signed in) ----
       - type: grid
         visibility:
