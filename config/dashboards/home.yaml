@@ -584,6 +584,30 @@ views:
       - type: grid
         cards:
           - type: heading
+            heading: Shabbos mode
+            icon: mdi:candle
+          - type: tile
+            entity: input_boolean.shabbos_mode
+            name: Shabbos mode now
+            grid_options: { columns: full }
+          - type: entities
+            entities:
+              - entity: input_boolean.shabbos_auto
+                name: Run automatically
+              - entity: input_boolean.shabbos_lamp_enabled
+                name: Lamp timer
+              - entity: input_datetime.shabbos_lamp_off
+                name: Lamp off at night
+              - entity: input_datetime.shabbos_lamp_on
+                name: Lamp on in the afternoon
+          - type: markdown
+            content: >-
+              On Shabbos and Yom Tov: vacuum, doorbell, camera and fridge
+              alerts pause. Alarm, smoke/CO and water alerts always stay on.
+            grid_options: { columns: full }
+      - type: grid
+        cards:
+          - type: heading
             heading: Yomim Tovim & Parshiyos
             icon: mdi:calendar-month
           - type: calendar

@@ -22,6 +22,9 @@ automation:
       - trigger: time
         at: input_datetime.vacuum_time
     conditions:
+      - condition: state   # paused on Shabbos / Yom Tov
+        entity_id: input_boolean.shabbos_mode
+        state: "off"
       - condition: state
         entity_id: input_boolean.vacuum_schedule_enabled
         state: "on"
@@ -45,6 +48,9 @@ automation:
         to: armed_away
         for: "00:10:00"
     conditions:
+      - condition: state   # paused on Shabbos / Yom Tov
+        entity_id: input_boolean.shabbos_mode
+        state: "off"
       - condition: state
         entity_id: vacuum.roborock   # CHANGE ME
         state: docked

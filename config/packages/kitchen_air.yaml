@@ -11,6 +11,10 @@ automation:
         entity_id: binary_sensor.fridge_door   # CHANGE ME (once fridge is paired)
         to: "on"
         for: "00:03:00"
+    conditions:
+      - condition: state   # paused on Shabbos / Yom Tov
+        entity_id: input_boolean.shabbos_mode
+        state: "off"
     actions:
       - action: notify.notify
         data:

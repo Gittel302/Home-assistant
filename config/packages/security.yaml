@@ -100,6 +100,10 @@ automation:
       - trigger: state
         entity_id: binary_sensor.doorbell   # CHANGE ME
         to: "on"
+    conditions:
+      - condition: state   # paused on Shabbos / Yom Tov
+        entity_id: input_boolean.shabbos_mode
+        state: "off"
     actions:
       - action: notify.notify
         data:
@@ -120,6 +124,9 @@ automation:
           - binary_sensor.wyze_cam_4_motion   # CHANGE ME
         to: "on"
     conditions:
+      - condition: state   # paused on Shabbos / Yom Tov
+        entity_id: input_boolean.shabbos_mode
+        state: "off"
       - condition: state
         entity_id: alarm_control_panel.simplisafe_home   # CHANGE ME
         state: armed_away

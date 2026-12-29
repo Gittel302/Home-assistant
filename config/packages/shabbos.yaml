@@ -1,0 +1,124 @@
+# ============================================================
+#  SHABBOS MODE - runs by itself from the Jewish Calendar
+#  "Shabbos / Yom Tov in effect" (candle lighting -> havdalah).
+#  Everything here is set up BEFORE Shabbos; nothing needs to be
+#  touched on Shabbos. Safety alerts (alarm, smoke/CO, water)
+#  are NEVER muted.
+# ============================================================
+
+input_boolean:
+  shabbos_auto:
+    name: "Shabbos mode runs automatically"
+    icon: mdi:star-david
+    initial: true
+  shabbos_mode:
+    name: "Shabbos mode"
+    icon: mdi:candle
+  shabbos_lamp_enabled:
+    name: "Shabbos lamp timer"
+    icon: mdi:lamp
+
+input_datetime:
+  shabbos_lamp_off:
+    name: "Lamp off (night)"
+    has_date: false
+    has_time: true
+    initial: "23:30:00"
+  shabbos_lamp_on:
+    name: "Lamp on again (day)"
+    has_date: false
+    has_time: true
+    initial: "16:00:00"
+
+automation:
+  # --- Start / end, from the calendar -----------------------
+  - id: shabbos_start
+    alias: "Shabbos: start at candle lighting"
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.jewish_calendar_issur_melacha_in_effect
+        to: "on"
+      - trigger: homeassistant   # catch up after a restart on Shabbos
+        event: start
+    conditions:
+      - condition: state
+        entity_id: input_boolean.shabbos_auto
+        state: "on"
+      - condition: state
+        entity_id: binary_sensor.jewish_calendar_issur_melacha_in_effect
+        state: "on"
+    actions:
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.shabbos_mode
+
+  - id: shabbos_end
+    alias: "Shabbos: end at havdalah"
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.jewish_calendar_issur_melacha_in_effect
+        to: "off"
+      - trigger: homeassistant
+        event: start
+    conditions:
+      - condition: state
+        entity_id: binary_sensor.jewish_calendar_issur_melacha_in_effect
+        state: "off"
+    actions:
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.shabbos_mode
+
+  # --- Shabbos lamp (a Kasa plug) ---------------------------
+  - id: shabbos_lamp_before_candles
+    alias: "Shabbos: lamp on before candle lighting"
+    triggers:
+      - trigger: time
+        at:
+          entity_id: sensor.jewish_calendar_upcoming_candle_lighting
+          offset: "-00:20:00"
+    conditions:
+      - condition: state
+        entity_id: input_boolean.shabbos_lamp_enabled
+        state: "on"
+      - condition: state
+        entity_id: input_boolean.shabbos_auto
+        state: "on"
+    actions:
+      - action: switch.turn_on
+        target:
+          entity_id: switch.kasa_plug_1   # CHANGE ME - the lamp's plug
+
+  - id: shabbos_lamp_off_night
+    alias: "Shabbos: lamp off at night"
+    triggers:
+      - trigger: time
+        at: input_datetime.shabbos_lamp_off
+    conditions:
+      - condition: state
+        entity_id: input_boolean.shabbos_mode
+        state: "on"
+      - condition: state
+        entity_id: input_boolean.shabbos_lamp_enabled
+        state: "on"
+    actions:
+      - action: switch.turn_off
+        target:
+          entity_id: switch.kasa_plug_1   # CHANGE ME
+
+  - id: shabbos_lamp_on_day
+    alias: "Shabbos: lamp on again in the afternoon"
+    triggers:
+      - trigger: time
+        at: input_datetime.shabbos_lamp_on
+    conditions:
+      - condition: state
+        entity_id: input_boolean.shabbos_mode
+        state: "on"
+      - condition: state
+        entity_id: input_boolean.shabbos_lamp_enabled
+        state: "on"
+    actions:
+      - action: switch.turn_on
+        target:
+          entity_id: switch.kasa_plug_1   # CHANGE ME
