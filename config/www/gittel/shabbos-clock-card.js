@@ -10,6 +10,9 @@
  *   (optional) zmanim: [{entity: sensor.x, name: "Label"}, ...]
  */
 const J = "sensor.jewish_calendar_";
+const DEFAULT_SHOWN = ["halachic_sunrise_netz_hachama", "latest_time_for_shma_mg_a", "halachic_midday_chatzot_hayom",
+  "sunset_shkia", "nightfall_t_set_hakochavim", "tzeis_rabbeinu_tam_72"];
+const keyOf = (e) => e.replace(/^sensor\.(jewish_calendar_)?/, "");
 const DEFAULT_ZMANIM = [
   { entity: J + "halachic_dawn_alot_hashachar", name: "Alos HaShachar", he: "עלות השחר" },
   { entity: J + "earliest_time_for_talit_and_tefillin", name: "Talis & Tefillin", he: "טלית ותפילין" },
@@ -68,34 +71,54 @@ const CSS = `
 .wrap {
   container-type: inline-size;
   background: radial-gradient(120% 90% at 50% 0%, #15171c 0%, #07080a 60%, #000 100%);
-  border-radius: 28px; padding: clamp(16px, 3cqi, 40px);
+  border-radius: 22px; padding: 14px 16px;
   color: #e9e6df; font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   box-shadow: 0 0 0 1px rgba(255,255,255,.05) inset;
+  box-sizing: border-box; max-height: calc(100vh - 64px); overflow: hidden;
+  display: flex; flex-direction: column;
 }
-.grid { display:grid; grid-template-columns: 1fr; gap: clamp(16px, 3cqi, 36px); align-items:center; }
-@container (min-width: 900px) { .grid { grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); } }
-.head { text-align:center; margin-bottom: clamp(8px, 2cqi, 20px); }
-.greet { font-size: clamp(26px, 5cqi, 48px); font-weight:600; letter-spacing:.02em; color:#f3d9a4; }
-.sub { font-size: clamp(14px, 2.2cqi, 20px); opacity:.7; margin-top:4px; }
+.grid { flex: 1; min-height: 0; display:grid; grid-template-columns: 1fr; gap: 10px; align-items:center; }
+@container (min-width: 700px) { .grid { grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 18px; } }
+.head { text-align:center; margin-bottom: 6px; }
+.greet { font-size: 22px; font-weight:600; letter-spacing:.02em; color:#f3d9a4; line-height:1.2; }
+.sub { font-size: 13px; opacity:.7; margin-top:2px; }
 .clockbox { display:flex; justify-content:center; }
-svg.clock { width: min(100%, 78vh, 620px); height:auto; aspect-ratio:1; display:block; }
-.digital { text-align:center; font-size: clamp(28px, 6cqi, 64px); font-weight:300; letter-spacing:.04em;
-  font-variant-numeric: tabular-nums; margin-top: 6px; }
-.times { display:grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
-.z { background: rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.06); border-radius: 16px;
-  padding: 12px 14px; display:flex; flex-direction:column; gap:2px; transition: all .3s; }
+svg.clock { width: min(100%, 46vh, 520px); height:auto; aspect-ratio:1; display:block; }
+@container (min-width: 700px) { svg.clock { width: min(100%, 68vh, 560px); } }
+.digital { text-align:center; font-size: 24px; font-weight:300; letter-spacing:.04em;
+  font-variant-numeric: tabular-nums; margin-top: 2px; }
+.times { display:grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); }
+.z { background: rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.06); border-radius: 10px;
+  padding: 5px 9px; display:flex; flex-direction:column; gap:0; transition: all .3s; }
 .he .z, .he .head { direction: rtl; }
 .he .z .t { text-align: right; }
-.z .n { font-size: 13px; opacity:.65; letter-spacing:.02em; }
-.z .t { direction: ltr; unicode-bidi: isolate; text-align: start; font-size: clamp(20px, 2.6cqi, 26px); font-weight:500; font-variant-numeric: tabular-nums; }
+.z .n { font-size: 11px; opacity:.65; letter-spacing:.01em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.z .t { direction: ltr; unicode-bidi: isolate; text-align: start; font-size: 15px; font-weight:500; font-variant-numeric: tabular-nums; }
 .z.past { opacity:.38; }
 .z.next { background: rgba(243,217,164,.12); border-color: rgba(243,217,164,.55);
-  box-shadow: 0 0 24px rgba(243,217,164,.15); }
+  box-shadow: 0 0 16px rgba(243,217,164,.15); }
 .z.next .n { color:#f3d9a4; opacity:1; }
-.z .in { font-size: 12px; color:#f3d9a4; }
-.big { display:flex; gap:10px; margin-bottom: 12px; }
+.z .in { font-size: 10px; color:#f3d9a4; }
+.z .in:empty { display:none; }
+@media (orientation: portrait) {
+  .grid { grid-template-columns: 1fr !important; align-content: start; }
+  svg.clock { width: min(100%, 52vh, 640px) !important; }
+  .digital { font-size: 30px; }
+}
+.big { display:flex; gap:6px; margin-bottom: 6px; }
 .big .z { flex:1; }
-.big .t { font-size: clamp(24px, 3.4cqi, 34px); }
+.big .t { font-size: 18px; }
+.gear { position:absolute; top:10px; inset-inline-end:12px; width:30px; height:30px; border-radius:50%; border:none;
+  background:rgba(255,255,255,.06); color:#e9e6df; font-size:16px; cursor:pointer; line-height:30px; text-align:center; }
+.wrap { position: relative; }
+.pick { display:none; position:absolute; inset:48px 12px 12px 12px; z-index:5; background:#121318; border:1px solid rgba(243,217,164,.4);
+  border-radius:14px; padding:12px; overflow:auto; box-shadow:0 10px 30px rgba(0,0,0,.6); }
+.pick.on { display:block; }
+.pick h4 { margin:0 0 8px; font-weight:600; color:#f3d9a4; font-size:14px; }
+.pick label { display:flex; align-items:center; gap:10px; padding:7px 4px; font-size:14px; border-bottom:1px solid rgba(255,255,255,.05); cursor:pointer; }
+.pick input { width:18px; height:18px; accent-color:#f3d9a4; }
+.pick .done { margin-top:10px; width:100%; padding:9px; border:none; border-radius:10px; background:#f3d9a4; color:#111; font-weight:600; font-size:14px; cursor:pointer; }
+
 `;
 
 function fmt(d) {
@@ -148,6 +171,10 @@ class ShabbosClockCard extends HTMLElement {
     style.textContent = CSS;
     root.appendChild(style);
     const wrap = this._el("div", "wrap" + (this._he ? " he" : ""), root);
+    const gear = this._el("button", "gear", wrap); gear.textContent = "\u2699"; gear.title = "Choose zmanim";
+    gear.addEventListener("click", (e) => { e.stopPropagation(); this._togglePick(); });
+    this._pick = this._el("div", "pick", wrap);
+    this._pick.addEventListener("click", (e) => e.stopPropagation());
     const head = this._el("div", "head", wrap);
     this._greet = this._el("div", "greet", head);
     this._sub = this._el("div", "sub", head);
@@ -195,6 +222,33 @@ class ShabbosClockCard extends HTMLElement {
     this._havdalah = this._mkZ(this._bigRow, this._he ? "הבדלה" : "Havdalah");
     this._list = this._el("div", "times", right);
     this._items = [];
+  }
+
+  _shown() {
+    try { const v = JSON.parse(localStorage.getItem("gittel_zmanim_shown") || "null"); if (Array.isArray(v)) return v; } catch (e) {}
+    return this._config.show || DEFAULT_SHOWN;
+  }
+  _togglePick() {
+    const on = !this._pick.classList.contains("on");
+    if (on) {
+      this._pick.textContent = "";
+      const h = this._el("h4", "", this._pick); h.textContent = this._he ? "אילו זמנים להציג" : "Which zmanim to show";
+      const shown = new Set(this._shown());
+      for (const zz of this._zmanim) {
+        const k = keyOf(zz.entity);
+        const lab = this._el("label", "", this._pick);
+        const cb = this._el("input", "", lab); cb.type = "checkbox"; cb.checked = shown.has(k);
+        cb.addEventListener("change", () => {
+          if (cb.checked) shown.add(k); else shown.delete(k);
+          try { localStorage.setItem("gittel_zmanim_shown", JSON.stringify([...shown])); } catch (e) {}
+          this._items = []; this._renderData();
+        });
+        const t = this._el("span", "", lab); t.textContent = (this._he && zz.he) || zz.name;
+      }
+      const d = this._el("button", "done", this._pick); d.textContent = this._he ? "סיום" : "Done";
+      d.addEventListener("click", () => this._pick.classList.remove("on"));
+    }
+    this._pick.classList.toggle("on", on);
   }
 
   _mkZ(parent, name) {
@@ -247,11 +301,14 @@ class ShabbosClockCard extends HTMLElement {
     lbl(this._havdalah, this._he ? "הבדלה" : "Havdalah", h);
 
     // rebuild list only if the set of entries changed
-    if (this._items.length !== this._zmanim.length) {
+    const shown = new Set(this._shown());
+    const list = this._zmanim.filter((zz) => shown.has(keyOf(zz.entity)));
+    if (this._items.length !== list.length || this._listKey !== list.map((z) => z.entity).join()) {
+      this._listKey = list.map((z) => z.entity).join();
       this._list.textContent = "";
-      this._items = this._zmanim.map((zz) => this._mkZ(this._list, (this._he && zz.he) || zz.name || zz.entity));
+      this._items = list.map((zz) => this._mkZ(this._list, (this._he && zz.he) || zz.name || zz.entity));
     }
-    this._zmanim.forEach((zz, i) => {
+    list.forEach((zz, i) => {
       const d = this._time(zz.entity);
       this._items[i].date = d;
       this._items[i].t.textContent = d ? fmt(d) : "—";
