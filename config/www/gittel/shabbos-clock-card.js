@@ -455,3 +455,43 @@ class GreetingCard extends HTMLElement {
   }
 }
 if (!customElements.get("greeting-card")) customElements.define("greeting-card", GreetingCard);
+
+/* ---------- Floating chat button (bottom-right) -> opens the Assist chat ---------- */
+(() => {
+  if (window.__gittelChatFab) return; window.__gittelChatFab = true;
+  const deepFind = (root, test, depth = 0) => {
+    if (!root || depth > 25) return null;
+    const kids = root.shadowRoot ? [root.shadowRoot, ...root.children] : [...(root.children || [])];
+    for (const k of kids) {
+      if (k.nodeType === 1 && test(k)) return k;
+      const f = deepFind(k, test, depth + 1); if (f) return f;
+    }
+    return null;
+  };
+  const openAssist = () => {
+    const ha = document.querySelector("home-assistant");
+    const btn = deepFind(ha, (el) => el.tagName === "HA-ICON-BUTTON" && /assist/i.test(el.label || el.getAttribute("label") || ""));
+    if (btn) { btn.click(); return; }
+    // fallback: Home Assistant's keyboard shortcut for Assist
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "a", bubbles: true, composed: true }));
+  };
+  const make = () => {
+    if (document.getElementById("gittel-chat-fab")) return;
+    const b = document.createElement("button");
+    b.id = "gittel-chat-fab"; b.title = "Chat with your home"; b.setAttribute("aria-label", "Open assistant chat");
+    b.textContent = "\u{1F4AC}";
+    Object.assign(b.style, { position: "fixed", right: "22px", bottom: "calc(22px + env(safe-area-inset-bottom))", zIndex: 5,
+      width: "58px", height: "58px", borderRadius: "50%", border: "1px solid rgba(255,255,255,.15)", cursor: "pointer",
+      background: "linear-gradient(135deg,#7C9CFF,#A78BFA)", color: "#fff", fontSize: "26px",
+      boxShadow: "0 8px 24px rgba(0,0,0,.45)" });
+    b.addEventListener("click", openAssist);
+    document.body.appendChild(b);
+  };
+  const sync = () => {
+    make();
+    const b = document.getElementById("gittel-chat-fab");
+    if (b) b.style.display = location.pathname.startsWith("/home-main/") && location.pathname !== "/home-main/clock" ? "block" : "none";
+  };
+  window.addEventListener("location-changed", sync); window.addEventListener("popstate", sync);
+  setInterval(sync, 2000); sync();
+})();
