@@ -58,6 +58,12 @@ views:
                 icon_color: >-
                   {{ 'orange' if is_state('binary_sensor.fridge_door','on') else 'grey' }}
               - type: template
+                icon: mdi:star-david
+                icon_color: >-
+                  {{ 'amber' if is_state('binary_sensor.jewish_calendar_issur_melacha_in_effect','on') else 'indigo' }}
+                content: "{{ states('sensor.jewish_calendar_date') }}"
+                tap_action: { action: navigate, navigation_path: /home-main/luach }
+              - type: template
                 icon: mdi:thermometer
                 content: >-
                   {{ states('sensor.thermostat_indoor_temperature') }}° inside
@@ -484,4 +490,105 @@ views:
             icon: mdi:puzzle
             icon_color: grey
             tap_action: { action: navigate, navigation_path: /config/integrations/dashboard }
+      - *nav
+
+  # ==========================================================
+  #  LUACH - Hebrew calendar, zmanim, Shabbos & Yom Tov
+  #  (built-in Jewish Calendar integration: local, no cloud)
+  # ==========================================================
+  - title: Luach
+    path: luach
+    icon: mdi:star-david
+    type: sections
+    max_columns: 3
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: Today
+            icon: mdi:star-david
+          - type: custom:mushroom-template-card
+            primary: "{{ states('sensor.jewish_calendar_date') }}"
+            secondary: >-
+              Parshas {{ states('sensor.jewish_calendar_weekly_torah_portion') }}
+              {% if states('sensor.jewish_calendar_holiday') not in ['', 'unknown', 'unavailable'] %} · {{ states('sensor.jewish_calendar_holiday') }}{% endif %}
+            icon: mdi:calendar-star
+            icon_color: >-
+              {{ 'amber' if is_state('binary_sensor.jewish_calendar_issur_melacha_in_effect','on') else 'indigo' }}
+            grid_options: { columns: full }
+          - type: custom:mushroom-template-card
+            primary: >-
+              {{ 'Shabbos / Yom Tov now' if is_state('binary_sensor.jewish_calendar_issur_melacha_in_effect','on') else 'Next candle lighting' }}
+            secondary: >-
+              {% set c = states('sensor.jewish_calendar_upcoming_candle_lighting') %}
+              {% set h = states('sensor.jewish_calendar_upcoming_havdalah') %}
+              {% if c not in ['unknown','unavailable'] %}Candles {{ as_timestamp(c) | timestamp_custom('%a %-I:%M %p') }}{% endif %}
+              {% if h not in ['unknown','unavailable'] %} · Havdalah {{ as_timestamp(h) | timestamp_custom('%a %-I:%M %p') }}{% endif %}
+            icon: mdi:candle
+            icon_color: amber
+            grid_options: { columns: full }
+          - type: entities
+            title: Also today
+            entities:
+              - entity: sensor.jewish_calendar_day_of_the_omer
+                name: Sefiras HaOmer
+              - entity: sensor.jewish_calendar_daf_yomi
+                name: Daf Yomi
+      - type: grid
+        cards:
+          - type: heading
+            heading: Zmanim
+            icon: mdi:clock-outline
+          - type: entities
+            entities:
+              - entity: sensor.jewish_calendar_halachic_dawn_alot_hashachar
+                name: Alos HaShachar
+                format: time
+              - entity: sensor.jewish_calendar_earliest_time_for_talit_and_tefillin
+                name: Talis & Tefillin
+                format: time
+              - entity: sensor.jewish_calendar_halachic_sunrise_netz_hachama
+                name: Netz HaChamah
+                format: time
+              - entity: sensor.jewish_calendar_latest_time_for_shma_mg_a
+                name: Sof Zman Krias Shma (MGA)
+                format: time
+              - entity: sensor.jewish_calendar_latest_time_for_shma_gr_a
+                name: Sof Zman Krias Shma (GRA)
+                format: time
+              - entity: sensor.jewish_calendar_latest_time_for_tefilla_gr_a
+                name: Sof Zman Tefillah (GRA)
+                format: time
+              - entity: sensor.jewish_calendar_halachic_midday_chatzot_hayom
+                name: Chatzos
+                format: time
+              - entity: sensor.jewish_calendar_mincha_gedola
+                name: Mincha Gedolah
+                format: time
+              - entity: sensor.jewish_calendar_mincha_ketana
+                name: Mincha Ketanah
+                format: time
+              - entity: sensor.jewish_calendar_plag_hamincha
+                name: Plag HaMincha
+                format: time
+              - entity: sensor.jewish_calendar_sunset_shkia
+                name: Shkiah
+                format: time
+              - entity: sensor.jewish_calendar_nightfall_t_set_hakochavim
+                name: Tzeis HaKochavim
+                format: time
+              - entity: sensor.jewish_calendar_nightfall_t_set_hakochavim_3_stars
+                name: Tzeis (3 stars)
+                format: time
+            grid_options: { columns: full }
+      - type: grid
+        cards:
+          - type: heading
+            heading: Yomim Tovim & Parshiyos
+            icon: mdi:calendar-month
+          - type: calendar
+            initial_view: listWeek
+            entities:
+              - calendar.jewish_calendar_yearly_events
+            grid_options: { columns: full }
       - *nav
