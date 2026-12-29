@@ -94,7 +94,53 @@ views:
 
       # ---- Security ----
 
-      # ---- SHORTCUTS: one-tap buttons. Add one: pin any script/scene here ----
+      # ---- SHORTCUTS: compact pill buttons. Add one: copy a chip below ----
+      - type: grid
+        column_span: 3
+        visibility:
+          - condition: state
+            entity: input_boolean.shabbos_mode
+            state: "off"
+        cards:
+          - type: custom:mushroom-chips-card
+            alignment: start
+            chips:
+              - type: template
+                icon: mdi:exit-run
+                icon_color: red
+                content: Leaving
+                tap_action: { action: perform-action, perform_action: script.leaving_home, confirmation: { text: "Arm the alarm?" } }
+              - type: template
+                icon: mdi:home-import-outline
+                icon_color: green
+                content: I'm home
+                tap_action: { action: perform-action, perform_action: script.arriving_home }
+              - type: template
+                icon: mdi:clock-time-four-outline
+                icon_color: amber
+                content: Clock
+                tap_action: { action: navigate, navigation_path: /home-main/clock }
+              - type: template
+                icon: mdi:candle
+                icon_color: amber
+                content: Shabbos
+                tap_action: { action: navigate, navigation_path: /home-main/luach }
+              - type: template
+                icon: mdi:music-circle
+                icon_color: pink
+                content: Zing
+                tap_action: { action: navigate, navigation_path: /home-main/music }
+              - type: template
+                icon: mdi:cctv
+                icon_color: blue
+                content: Cameras
+                tap_action: { action: navigate, navigation_path: /home-main/cameras }
+              - type: template
+                icon: mdi:plus
+                content: New
+                tap_action: { action: navigate, navigation_path: /config/script/edit/new }
+            grid_options: { columns: full }
+
       - type: grid
         column_span: 3
         visibility:
