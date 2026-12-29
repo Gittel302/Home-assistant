@@ -349,6 +349,17 @@ views:
               action: navigate
               navigation_path: /config/integrations/dashboard/add?domain=localthings
           - <<: *connect
+            primary: Thermostat (Resideo)
+            secondary: >-
+              {{ 'Connected' if integration_entities('resideo') | count > 0
+                 else 'Tap to sign in with your Resideo Connect login' }}
+            icon: mdi:thermostat
+            icon_color: >-
+              {{ 'green' if integration_entities('resideo') | count > 0 else 'blue' }}
+            tap_action:
+              action: navigate
+              navigation_path: /config/integrations/dashboard/add?domain=resideo
+          - <<: *connect
             primary: Kasa plugs
             secondary: >-
               {{ 'Connected' if integration_entities('tplink') | count > 0
