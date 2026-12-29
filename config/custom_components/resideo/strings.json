@@ -1,0 +1,285 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Resideo",
+        "description": "Choose how to connect to your Resideo account.",
+        "menu_options": {
+          "login": "Email and password",
+          "browser": "Sign in with your browser",
+          "manual": "Paste a refresh token"
+        }
+      },
+      "login": {
+        "title": "Sign in to Resideo",
+        "description": "Use the same email and password as the Resideo Connect app (formerly First Alert) — Resideo's current app for these thermostats.",
+        "data": {
+          "email": "Email",
+          "password": "Password"
+        }
+      },
+      "browser": {
+        "title": "Sign in with your browser",
+        "description": "**1.** [**Open the Resideo sign-in page**]({url}) in Chrome, Edge or Firefox on a computer — but do not sign in yet. Safari has not worked for this: it stops at \"cannot open the page because the address is invalid\".\n\n**2. In that new tab, open the Network panel before signing in.** The sign-in code appears once, in a single request; if Network is not already recording you will have to start over. Developer tools attach per tab, so it must be that tab:\n- Chrome / Edge: `F12` (Mac: `⌘⌥I`), then click **Network**\n- Firefox: `⌘⌥E` (Windows/Linux: `Ctrl+Shift+E`)\n\n**3. Now sign in.** Afterwards the page just sits there and the address bar does not change — that is expected, and means it worked. So is the red \"Failed to launch 'com.resideo.firstalert://...'\" error in Chrome's and Edge's Console, and the \"Prevented navigation ... due to an unknown protocol\" warning in Firefox's.\n\n**4. Copy the redirect address** — it starts `com.resideo.firstalert://` and has `callback?code=` in it. Where it sits depends on the browser:\n- Chrome / Edge: the last entry in the Network list, in red with status `(canceled)`, name starting `callback?code=`. Right-click → **Copy** → **Copy URL**.\n- Firefox: there is no such entry. Click the last one instead — `resume?state=...`, marked `NS_ERROR_UNKNOWN_PROTOCOL` — and under **Headers** → **Response Headers**, right-click `Location` → **Copy Value**.\n\n**5. Paste it below.** Just the entry's name works too, and so does the whole \"Failed to launch\" error line.",
+        "data": {
+          "redirect_url": "Redirect address"
+        }
+      },
+      "manual": {
+        "title": "Refresh token",
+        "description": "Paste a refresh_token obtained by proxying login.resideo.com.",
+        "data": {
+          "refresh_token": "Refresh token"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Re-authenticate Resideo",
+        "description": "The stored credentials no longer work. Choose how to sign in again.",
+        "menu_options": {
+          "login": "Email and password",
+          "browser": "Sign in with your browser",
+          "manual": "Paste a refresh token"
+        }
+      },
+      "invalid_auth": {
+        "title": "Invalid email or password",
+        "description": "Resideo did not accept that email and password ({detail}).\n\nUse the same credentials as the Resideo Connect app (formerly First Alert) — Resideo's current app for these thermostats. If they are certainly right, two things can cause this:\n\n- **Resideo is refusing the direct sign-in** — a CAPTCHA or a temporary rate limit, not a wrong password. **Signing in with your browser** gets past that.\n- **Your account is still on Resideo's older login.** The **Resideo - Smart Home** app (formerly **Honeywell Home**) uses a separate, older sign-in this integration can't use. Move your thermostat to the Resideo Connect app by following [Resideo's instructions]({migration_url}), then try again. (A thermostat that only ever lived on the old Lyric system — like a Lyric Round — won't work here even after you migrate.)",
+        "menu_options": {
+          "login": "Try email and password again",
+          "browser": "Sign in with your browser",
+          "manual": "Paste a refresh token"
+        }
+      },
+      "invalid_token": {
+        "title": "Refresh token rejected",
+        "description": "Resideo rejected that refresh token ({detail}) — it has most likely expired or been revoked.\n\nGrab a fresh one, or sign in another way.",
+        "menu_options": {
+          "login": "Email and password",
+          "browser": "Sign in with your browser",
+          "manual": "Paste a different refresh token"
+        }
+      },
+      "captcha_required": {
+        "title": "Resideo asked for a CAPTCHA",
+        "description": "Resideo is asking for a CAPTCHA ({detail}), which Home Assistant cannot solve on its own.\n\n**Sign in with your browser** instead — you drive the page yourself there, so the CAPTCHA is simply part of signing in.",
+        "menu_options": {
+          "browser": "Sign in with your browser",
+          "manual": "Paste a refresh token",
+          "login": "Try email and password again"
+        }
+      },
+      "too_many_attempts": {
+        "title": "Too many sign-in attempts",
+        "description": "Resideo has temporarily blocked this account or IP address after repeated attempts ({detail}).\n\nWait a while before trying the direct sign-in again, or **sign in with your browser**, which goes through Resideo's own page.",
+        "menu_options": {
+          "browser": "Sign in with your browser",
+          "manual": "Paste a refresh token",
+          "login": "Try email and password again"
+        }
+      },
+      "login_failed": {
+        "title": "Sign-in failed",
+        "description": "Signing in with Resideo failed ({detail}).\n\nThis is not necessarily your password — the sign-in flow itself broke somewhere. Enable debug logging for the full response, or take one of the other paths.",
+        "menu_options": {
+          "login": "Try email and password again",
+          "browser": "Sign in with your browser",
+          "manual": "Paste a refresh token"
+        }
+      },
+      "invalid_code": {
+        "title": "No sign-in code in that address",
+        "description": "That does not look like the redirect address — it carries no sign-in code.\n\nStart the browser sign-in again and copy the whole `com.resideo.firstalert://...` address, including everything after the `?`. In Firefox that address is not the last Network entry's own link (`resume?state=...`) but the `Location` response header inside that entry.",
+        "menu_options": {
+          "browser": "Start the browser sign-in again",
+          "login": "Email and password",
+          "manual": "Paste a refresh token"
+        }
+      },
+      "state_mismatch": {
+        "title": "That redirect is from an earlier attempt",
+        "description": "That redirect belongs to an earlier sign-in attempt, so it can no longer be completed.\n\nStart the browser sign-in again to get a fresh link.",
+        "menu_options": {
+          "browser": "Start the browser sign-in again",
+          "login": "Email and password",
+          "manual": "Paste a refresh token"
+        }
+      },
+      "cannot_connect": {
+        "title": "Could not reach Resideo",
+        "description": "Home Assistant could not reach Resideo at all. Check this machine's internet connection, and whether Resideo's own service is up — the Resideo Connect app on your phone is the quickest test.",
+        "menu_options": {
+          "login": "Email and password",
+          "browser": "Sign in with your browser",
+          "manual": "Paste a refresh token"
+        }
+      },
+      "unknown": {
+        "title": "Unexpected error",
+        "description": "Something unforeseen went wrong while signing in. The full traceback is in the Home Assistant log.",
+        "menu_options": {
+          "login": "Email and password",
+          "browser": "Sign in with your browser",
+          "manual": "Paste a refresh token"
+        }
+      }
+    },
+    "abort": {
+      "no_token": "No refresh token was returned by Resideo.",
+      "already_configured": "Account is already configured",
+      "reauth_successful": "Re-authentication was successful",
+      "reauth_account_mismatch": "These credentials belong to a different Resideo account than the one this entry was set up with."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "indoor_temperature": { "name": "Indoor temperature" },
+      "outdoor_temperature": { "name": "Outdoor temperature" },
+      "discharge_air_temperature": { "name": "Discharge air temperature" },
+      "return_air_temperature": { "name": "Return air temperature" },
+      "indoor_humidity": { "name": "Indoor humidity" },
+      "outdoor_humidity": { "name": "Outdoor humidity" },
+      "tvoc": { "name": "VOC" },
+      "battery_status": { "name": "Battery" },
+      "heat_setpoint": { "name": "Heat setpoint" },
+      "cool_setpoint": { "name": "Cool setpoint" },
+      "setpoint_status": { "name": "Hold status" },
+      "equipment_status": { "name": "Equipment status" },
+      "demand": { "name": "Demand" },
+      "current_stage": { "name": "Current stage" },
+      "air_quality": { "name": "Air quality" },
+      "co2_quality": { "name": "CO2 quality" },
+      "voc_quality": { "name": "VOC quality" },
+      "humidity_quality": { "name": "Humidity quality" },
+      "schedule_period": { "name": "Schedule period" },
+      "backlight": { "name": "Backlight" },
+      "priority_type": { "name": "Room priority" },
+      "air_filter_remaining": { "name": "Air filter remaining" },
+      "firmware_version": { "name": "Firmware" },
+      "fault_count": { "name": "Faults" },
+      "temperature_actual": { "name": "Temperature (actual)" },
+      "status": { "name": "Status" },
+      "heat_cool_mode": { "name": "Heat/cool mode" },
+      "fan_reason": { "name": "Fan reason" },
+      "demand_response": { "name": "Demand response" },
+      "schedule_day": { "name": "Schedule day" },
+      "schedule_type": { "name": "Schedule type" },
+      "adaptive_recovery_mode": { "name": "Adaptive recovery mode" },
+      "ventilation_timer": { "name": "Ventilation timer" },
+      "ventilation_boost_timer": { "name": "Ventilation boost timer" },
+      "language": { "name": "Language" },
+      "firmware_status": { "name": "Firmware status" },
+      "firmware_updated": { "name": "Firmware updated" },
+      "registered": { "name": "Registered" },
+      "heating_system": { "name": "Heating system" },
+      "heating_stages": { "name": "Heating stages" },
+      "cooling_system": { "name": "Cooling system" },
+      "cooling_stages": { "name": "Cooling stages" },
+      "temperature_units": { "name": "Temperature units" },
+      "matter_status": { "name": "Matter status" },
+      "priority_status": { "name": "Priority status" },
+      "occupancy_timeout": { "name": "Occupancy timeout" }
+    },
+    "binary_sensor": {
+      "fan_running": { "name": "Fan" },
+      "circulation_fan": { "name": "Circulation fan" },
+      "adaptive_recovery_active": { "name": "Adaptive recovery active" },
+      "vacation_hold": { "name": "Vacation hold" },
+      "air_filter": { "name": "Air filter" },
+      "fault": { "name": "Fault" },
+      "freeze_protection": { "name": "Freeze protection" },
+      "freeze_protection_configured": { "name": "Freeze protection configured" },
+      "away_mode": { "name": "Away mode" },
+      "commercial": { "name": "Commercial mode" }
+    },
+    "switch": {
+      "feels_like": { "name": "Feels like" },
+      "auto_brightness": { "name": "Auto-brightness" },
+      "idle_screen_motion_trigger": { "name": "Idle screen wakes on motion" },
+      "adaptive_recovery": { "name": "Adaptive recovery" },
+      "schedule": { "name": "Schedule" },
+      "emergency_heat": { "name": "Emergency heat" },
+      "exclude_motion": { "name": "Exclude motion" },
+      "exclude_temperature": { "name": "Exclude temperature" },
+      "room_priority": { "name": "Priority" },
+      "thermostat_room_priority": { "name": "Thermostat room priority" }
+    },
+    "select": {
+      "occupancy_sensitivity": { "name": "Occupancy sensitivity" },
+      "auto_brightness_offset": {
+        "name": "Auto-brightness offset",
+        "state": {
+          "dimmer": "Dimmer",
+          "normal": "Normal",
+          "brighter": "Brighter"
+        }
+      },
+      "idle_screen_style": {
+        "name": "Idle screen style",
+        "state": {
+          "style_1": "Style 1",
+          "style_2": "Style 2",
+          "style_3": "Style 3",
+          "style_4": "Style 4",
+          "style_5": "Style 5",
+          "style_6": "Style 6",
+          "style_7": "Style 7",
+          "style_8": "Style 8"
+        }
+      },
+      "idle_screen_color": {
+        "name": "Idle screen color",
+        "state": {
+          "grey": "Grey",
+          "rust": "Rust",
+          "gold": "Gold",
+          "green": "Green",
+          "teal": "Teal",
+          "blue": "Blue",
+          "purple": "Purple"
+        }
+      },
+      "idle_screen_contrast": {
+        "name": "Idle screen contrast",
+        "state": {
+          "on_black": "On black",
+          "on_white": "On white",
+          "tinted": "Tinted",
+          "black": "Black",
+          "white": "White"
+        }
+      }
+    },
+    "number": {
+      "freeze_protection_low_limit": { "name": "Freeze protection floor" },
+      "active_brightness": { "name": "Active brightness" },
+      "inactive_brightness": { "name": "Inactive brightness" },
+      "humidifier_setpoint": { "name": "Humidifier setpoint" },
+      "dehumidifier_setpoint": { "name": "Dehumidifier setpoint" },
+      "heat_setpoint_min": { "name": "Heat setpoint minimum" },
+      "heat_setpoint_max": { "name": "Heat setpoint maximum" },
+      "cool_setpoint_min": { "name": "Cool setpoint minimum" },
+      "cool_setpoint_max": { "name": "Cool setpoint maximum" }
+    },
+    "climate": {
+      "thermostat": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "none": "Follow schedule",
+              "permanent_hold": "Permanent hold",
+              "temporary_hold": "Temporary hold",
+              "hold_until": "Hold until",
+              "vacation": "Vacation"
+            }
+          }
+        }
+      }
+    }
+  },
+  "issues": {
+    "cloud_unavailable": {
+      "title": "Resideo's cloud is refusing requests",
+      "description": "Home Assistant has not been able to reach Resideo since {since}, so your thermostats are unavailable. Every request comes back as HTTP 503, and Resideo's servers say: \"{message}\"\n\n**Open the Resideo Connect app on your phone — that tells you which of two very different problems this is.**\n\n- **The app is failing too.** Resideo is having an outage. There is nothing to fix here: Home Assistant keeps retrying, and everything comes back on its own once Resideo recovers. Resideo publishes outages on its own status page.\n- **The app still works normally.** Then Resideo has most likely retired the address this integration uses, rather than taken anything down. It did exactly that in September 2026 — the consumer API moved to a new host, and the old one went on serving this same \"planned maintenance\" message indefinitely. Waiting will not fix that. Check whether a newer version of the integration is available, and open an issue if there isn't one."
+    }
+  }
+}
