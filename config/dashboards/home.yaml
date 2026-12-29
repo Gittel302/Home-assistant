@@ -16,8 +16,9 @@ views:
     icon: mdi:home-variant
     type: sections
     max_columns: 3
+    dense_section_placement: true
     sections:
-      # ---- SHABBOS SCREEN: only shows while Shabbos mode is on ----
+      # ---- SHABBOS SCREEN: only while Shabbos mode is on ----
       - type: grid
         column_span: 3
         visibility:
@@ -28,73 +29,44 @@ views:
           - type: custom:shabbos-clock-card
             grid_options: { columns: full }
 
-      # ---- Greeting + status chips ----
+      # ---- Top: greeting + 4 status chips ----
       - type: grid
+        column_span: 3
         visibility:
           - condition: state
             entity: input_boolean.shabbos_mode
             state: "off"
-        column_span: 3
         cards:
           - type: custom:mushroom-template-card
             primary: >-
-              {% set h = now().hour %}
-              {{ 'Good morning' if h < 12 else 'Good afternoon' if h < 18 else 'Good evening' }}
-            secondary: >-
-              {{ now().strftime('%A, %B %-d') }} ·
-              Alarm {{ states('alarm_control_panel.alarm_control_panel') | replace('_',' ') }}
+              {% set h = now().hour %}{{ 'Good morning' if h < 12 else 'Good afternoon' if h < 18 else 'Good evening' }}
+            secondary: "{{ now().strftime('%A, %B %-d') }} · {{ states('sensor.jewish_calendar_date') }}"
             icon: mdi:home-heart
-            icon_color: >-
-              {{ 'red' if is_state('alarm_control_panel.alarm_control_panel','triggered')
-                 else 'green' if is_state('alarm_control_panel.alarm_control_panel','disarmed')
-                 else 'blue' }}
-            fill_container: true
-            card_mod:
-              style: |
-                ha-card { background: none; border: none; }
-                ha-card .primary { font-size: 26px !important; font-weight: 700 !important; letter-spacing: -0.5px; }
-            grid_options: { columns: full }
+            icon_color: indigo
+            grid_options: { columns: 6 }
           - type: custom:mushroom-chips-card
-            alignment: start
+            alignment: end
             chips:
-              - type: entity
-                entity: alarm_control_panel.alarm_control_panel
-                content_info: state
+              - type: template
+                icon: "{{ 'mdi:shield-lock' if not is_state('alarm_control_panel.alarm_control_panel','disarmed') else 'mdi:shield-off-outline' }}"
+                icon_color: "{{ 'red' if is_state('alarm_control_panel.alarm_control_panel','triggered') else 'green' if not is_state('alarm_control_panel.alarm_control_panel','disarmed') else 'grey' }}"
+                content: "{{ states('alarm_control_panel.alarm_control_panel') | replace('_',' ') | capitalize }}"
+                tap_action: { action: more-info, entity: alarm_control_panel.alarm_control_panel }
               - type: template
                 icon: mdi:smoke-detector-variant
-                icon_color: >-
-                  {{ 'red' if is_state('binary_sensor.smoke_detector','on') else 'green' }}
-                content: >-
-                  {{ 'SMOKE!' if is_state('binary_sensor.smoke_detector','on') else 'Air safe' }}
+                icon_color: "{{ 'red' if is_state('binary_sensor.hallway_smoke_and_carbon_monoxide_smoke','on') else 'green' }}"
+                content: "{{ 'SMOKE' if is_state('binary_sensor.hallway_smoke_and_carbon_monoxide_smoke','on') else 'Air safe' }}"
               - type: template
                 icon: mdi:door
-                content: >-
-                  {{ 'Fridge open' if is_state('binary_sensor.fridge_door','on') else 'Fridge closed' }}
-                icon_color: >-
-                  {{ 'orange' if is_state('binary_sensor.fridge_door','on') else 'grey' }}
-              - type: template
-                icon: mdi:star-david
-                icon_color: >-
-                  {{ 'amber' if is_state('binary_sensor.jewish_calendar_issur_melacha_in_effect','on') else 'indigo' }}
-                content: "{{ states('sensor.jewish_calendar_date') }}"
-                tap_action: { action: navigate, navigation_path: /home-main/luach }
-              - type: template
-                icon: mdi:thermometer
-                content: >-
-                  {{ states('sensor.thermostat_indoor_temperature') | replace('unknown','--') }}° inside
-                tap_action: { action: more-info, entity: climate.thermostat }
-              - type: template
-                icon: mdi:link-variant-plus
-                content: Connect devices
-                tap_action: { action: navigate, navigation_path: /home-main/connect }
-              - type: entity
-                entity: vacuum.roborock_s7
-                icon: mdi:robot-vacuum
-            grid_options: { columns: full }
+                icon_color: "{{ 'orange' if is_state('binary_sensor.front_door_entry_door','on') else 'grey' }}"
+                content: "Door {{ 'open' if is_state('binary_sensor.front_door_entry_door','on') else 'closed' }}"
+              - type: weather
+                entity: weather.forecast_home
+                show_conditions: true
+                show_temperature: true
+            grid_options: { columns: 6 }
 
-      # ---- Security ----
-
-      # ---- WEATHER (built-in Met.no, no account) ----
+      # ---- Shortcuts: square tiles ----
       - type: grid
         column_span: 3
         visibility:
@@ -102,207 +74,88 @@ views:
             entity: input_boolean.shabbos_mode
             state: "off"
         cards:
-          - type: weather-forecast
-            entity: weather.forecast_home
-            show_current: true
-            show_forecast: true
-            forecast_type: daily
-            forecast_slots: 5
-            grid_options: { columns: full }
-      # ---- SHORTCUTS: small square tiles. Add one: copy a tile below ----
-      - type: grid
-        column_span: 3
-        visibility:
-          - condition: state
-            entity: input_boolean.shabbos_mode
-            state: "off"
-        cards:
-          - type: heading
-            heading: Shortcuts
-            heading_style: subtitle
           - type: custom:mushroom-template-card
             primary: "Leaving"
             icon: mdi:exit-run
             icon_color: red
             layout: vertical
             tap_action: { action: perform-action, perform_action: script.leaving_home, confirmation: { text: "Arm the alarm?" } }
-            grid_options: { columns: 2, rows: 2 }
+            grid_options: { columns: 3, rows: auto }
             card_mod:
               style: |
-                ha-card { aspect-ratio: 1 / 1; display:flex; justify-content:center; padding: 6px !important; }
-                mushroom-shape-icon { --icon-size: 34px; }
+                ha-card { aspect-ratio: 1 / 1; justify-content: center; }
           - type: custom:mushroom-template-card
             primary: "I'm home"
             icon: mdi:home-import-outline
             icon_color: green
             layout: vertical
             tap_action: { action: perform-action, perform_action: script.arriving_home }
-            grid_options: { columns: 2, rows: 2 }
+            grid_options: { columns: 3, rows: auto }
             card_mod:
               style: |
-                ha-card { aspect-ratio: 1 / 1; display:flex; justify-content:center; padding: 6px !important; }
-                mushroom-shape-icon { --icon-size: 34px; }
+                ha-card { aspect-ratio: 1 / 1; justify-content: center; }
           - type: custom:mushroom-template-card
             primary: "Clock"
             icon: mdi:clock-time-four-outline
             icon_color: amber
             layout: vertical
             tap_action: { action: navigate, navigation_path: /home-main/clock }
-            grid_options: { columns: 2, rows: 2 }
+            grid_options: { columns: 3, rows: auto }
             card_mod:
               style: |
-                ha-card { aspect-ratio: 1 / 1; display:flex; justify-content:center; padding: 6px !important; }
-                mushroom-shape-icon { --icon-size: 34px; }
+                ha-card { aspect-ratio: 1 / 1; justify-content: center; }
           - type: custom:mushroom-template-card
             primary: "Shabbos"
             icon: mdi:candle
             icon_color: amber
             layout: vertical
             tap_action: { action: navigate, navigation_path: /home-main/luach }
-            grid_options: { columns: 2, rows: 2 }
+            grid_options: { columns: 3, rows: auto }
             card_mod:
               style: |
-                ha-card { aspect-ratio: 1 / 1; display:flex; justify-content:center; padding: 6px !important; }
-                mushroom-shape-icon { --icon-size: 34px; }
+                ha-card { aspect-ratio: 1 / 1; justify-content: center; }
           - type: custom:mushroom-template-card
             primary: "Zing"
             icon: mdi:music-circle
             icon_color: pink
             layout: vertical
             tap_action: { action: navigate, navigation_path: /home-main/music }
-            grid_options: { columns: 2, rows: 2 }
+            grid_options: { columns: 3, rows: auto }
             card_mod:
               style: |
-                ha-card { aspect-ratio: 1 / 1; display:flex; justify-content:center; padding: 6px !important; }
-                mushroom-shape-icon { --icon-size: 34px; }
+                ha-card { aspect-ratio: 1 / 1; justify-content: center; }
           - type: custom:mushroom-template-card
             primary: "Cameras"
             icon: mdi:cctv
             icon_color: blue
             layout: vertical
             tap_action: { action: navigate, navigation_path: /home-main/cameras }
-            grid_options: { columns: 2, rows: 2 }
+            grid_options: { columns: 3, rows: auto }
             card_mod:
               style: |
-                ha-card { aspect-ratio: 1 / 1; display:flex; justify-content:center; padding: 6px !important; }
-                mushroom-shape-icon { --icon-size: 34px; }
+                ha-card { aspect-ratio: 1 / 1; justify-content: center; }
+          - type: custom:mushroom-template-card
+            primary: "Kitchen"
+            icon: mdi:stove
+            icon_color: orange
+            layout: vertical
+            tap_action: { action: navigate, navigation_path: /home-main/kitchen }
+            grid_options: { columns: 3, rows: auto }
+            card_mod:
+              style: |
+                ha-card { aspect-ratio: 1 / 1; justify-content: center; }
           - type: custom:mushroom-template-card
             primary: "New"
             icon: mdi:plus
             icon_color: grey
             layout: vertical
             tap_action: { action: navigate, navigation_path: /config/script/edit/new }
-            grid_options: { columns: 2, rows: 2 }
+            grid_options: { columns: 3, rows: auto }
             card_mod:
               style: |
-                ha-card { aspect-ratio: 1 / 1; display:flex; justify-content:center; padding: 6px !important; }
-                mushroom-shape-icon { --icon-size: 34px; }
-      - type: grid
-        column_span: 3
-        visibility:
-          - condition: state
-            entity: input_boolean.shabbos_mode
-            state: "off"
-        cards:
-          - type: custom:mushroom-chips-card
-            alignment: start
-            chips:
-              - type: template
-                icon: mdi:exit-run
-                icon_color: red
-                content: Leaving
-                tap_action: { action: perform-action, perform_action: script.leaving_home, confirmation: { text: "Arm the alarm?" } }
-              - type: template
-                icon: mdi:home-import-outline
-                icon_color: green
-                content: I'm home
-                tap_action: { action: perform-action, perform_action: script.arriving_home }
-              - type: template
-                icon: mdi:clock-time-four-outline
-                icon_color: amber
-                content: Clock
-                tap_action: { action: navigate, navigation_path: /home-main/clock }
-              - type: template
-                icon: mdi:candle
-                icon_color: amber
-                content: Shabbos
-                tap_action: { action: navigate, navigation_path: /home-main/luach }
-              - type: template
-                icon: mdi:music-circle
-                icon_color: pink
-                content: Zing
-                tap_action: { action: navigate, navigation_path: /home-main/music }
-              - type: template
-                icon: mdi:cctv
-                icon_color: blue
-                content: Cameras
-                tap_action: { action: navigate, navigation_path: /home-main/cameras }
-              - type: template
-                icon: mdi:plus
-                content: New
-                tap_action: { action: navigate, navigation_path: /config/script/edit/new }
-            grid_options: { columns: full }
+                ha-card { aspect-ratio: 1 / 1; justify-content: center; }
 
-      - type: grid
-        column_span: 3
-        visibility:
-          - condition: state
-            entity: input_boolean.shabbos_mode
-            state: "off"
-        cards:
-          - type: heading
-            heading: Shortcuts
-            icon: mdi:gesture-tap-button
-            badges: []
-          - type: custom:mushroom-template-card
-            primary: Leaving
-            icon: mdi:exit-run
-            icon_color: red
-            layout: vertical
-            tap_action: { action: perform-action, perform_action: script.leaving_home, confirmation: { text: 'Arm the alarm and turn off the plugs?' } }
-            grid_options: { columns: 3 }
-          - type: custom:mushroom-template-card
-            primary: I'm home
-            icon: mdi:home-import-outline
-            icon_color: green
-            layout: vertical
-            tap_action: { action: perform-action, perform_action: script.arriving_home }
-            grid_options: { columns: 3 }
-          - type: custom:mushroom-template-card
-            primary: Shabbos
-            icon: mdi:candle
-            icon_color: amber
-            layout: vertical
-            tap_action: { action: navigate, navigation_path: /home-main/luach }
-            grid_options: { columns: 3 }
-          - type: custom:mushroom-template-card
-            primary: Zing
-            icon: mdi:music-circle
-            icon_color: pink
-            layout: vertical
-            tap_action: { action: navigate, navigation_path: /home-main/music }
-            grid_options: { columns: 3 }
-          - type: custom:mushroom-template-card
-            primary: Cameras
-            icon: mdi:cctv
-            icon_color: blue
-            layout: vertical
-            tap_action: { action: navigate, navigation_path: /home-main/cameras }
-            grid_options: { columns: 3 }
-          - type: custom:mushroom-template-card
-            primary: Clock
-            icon: mdi:clock-time-four-outline
-            icon_color: amber
-            layout: vertical
-            tap_action: { action: navigate, navigation_path: /home-main/clock }
-            grid_options: { columns: 3 }
-          - type: custom:mushroom-template-card
-            primary: New shortcut
-            icon: mdi:plus
-            icon_color: grey
-            layout: vertical
-            tap_action: { action: navigate, navigation_path: /config/script/edit/new }
-            grid_options: { columns: 3 }
+      # ---- Security ----
       - type: grid
         visibility:
           - condition: state
@@ -311,42 +164,26 @@ views:
         cards:
           - type: heading
             heading: Security
+            heading_style: subtitle
             icon: mdi:shield-home
           - type: custom:mushroom-alarm-control-panel-card
             entity: alarm_control_panel.alarm_control_panel
             name: SimpliSafe
             states: [armed_home, armed_away]
-            fill_container: true
             grid_options: { columns: full }
-          - type: custom:mushroom-template-card
-            primary: Leaving
-            secondary: Arm + plugs off
-            icon: mdi:exit-run
-            icon_color: indigo
-            layout: vertical
-            tap_action: { action: perform-action, perform_action: script.leaving_home }
-            grid_options: { columns: 6 }
-          - type: custom:mushroom-template-card
-            primary: Home
-            secondary: Disarm
-            icon: mdi:home-import-outline
-            icon_color: green
-            layout: vertical
-            tap_action: { action: perform-action, perform_action: script.arriving_home }
-            grid_options: { columns: 6 }
           - type: custom:mushroom-entity-card
             entity: event.front_door_camera_ring
             name: Doorbell
-            secondary_info: last-changed
             icon: mdi:doorbell-video
+            secondary_info: last-changed
             grid_options: { columns: 6 }
           - type: custom:mushroom-entity-card
             entity: binary_sensor.door_leak_moisture
-            name: Water
+            name: Leak
             icon: mdi:water-alert
             grid_options: { columns: 6 }
 
-      # ---- Plugs ----
+      # ---- Devices ----
       - type: grid
         visibility:
           - condition: state
@@ -354,18 +191,58 @@ views:
             state: "off"
         cards:
           - type: heading
-            heading: Plugs
-            icon: mdi:power-plug
+            heading: Devices
+            heading_style: subtitle
+            icon: mdi:devices
           - type: custom:mushroom-entity-card
             entity: switch.hot_water_maglenitz
             name: Hot water urn
             icon: mdi:kettle-steam
-            tap_action: { action: toggle }
-            layout: vertical
             icon_color: amber
+            tap_action: { action: toggle }
             grid_options: { columns: 6 }
+          - type: custom:mushroom-template-card
+            primary: Laundry
+            secondary: >-
+              Washer {{ states('sensor.samsung_washer_da_wm_tp1_21_common_machine_state') }} · Dryer {{ states('sensor.samsung_dryer_da_wm_tp1_21_common_machine_state') }}
+            icon: mdi:washing-machine
+            icon_color: "{{ 'blue' if is_state('binary_sensor.samsung_washer_da_wm_tp1_21_common_running','on') or is_state('binary_sensor.samsung_dryer_da_wm_tp1_21_common_running','on') else 'grey' }}"
+            tap_action: { action: navigate, navigation_path: /home-main/kitchen }
+            grid_options: { columns: 6 }
+          - type: custom:mushroom-vacuum-card
+            entity: vacuum.roborock_s7
+            name: Roborock
+            commands: [start_pause, return_home]
+            grid_options: { columns: full }
+          - type: custom:mushroom-fan-card
+            entity: fan.dreo_purifier
+            name: Purifier
+            visibility:
+              - condition: state
+                entity: fan.dreo_purifier
+                state: ["on", "off"]
+            grid_options: { columns: full }
 
-      # ---- Temperature (Resideo T9) - appears once Resideo is signed in ----
+      # ---- Weather ----
+      - type: grid
+        visibility:
+          - condition: state
+            entity: input_boolean.shabbos_mode
+            state: "off"
+        cards:
+          - type: heading
+            heading: Weather
+            heading_style: subtitle
+            icon: mdi:weather-partly-cloudy
+          - type: weather-forecast
+            entity: weather.forecast_home
+            show_current: true
+            show_forecast: true
+            forecast_type: daily
+            forecast_slots: 5
+            grid_options: { columns: full }
+
+      # ---- Temperature (appears once Resideo is signed in) ----
       - type: grid
         visibility:
           - condition: state
@@ -377,99 +254,10 @@ views:
         cards:
           - type: heading
             heading: Temperature
+            heading_style: subtitle
             icon: mdi:thermometer
           - type: thermostat
-            entity: climate.thermostat   # CHANGE ME (Resideo T9)
-            features:
-              - type: climate-hvac-modes
-                hvac_modes: [heat, cool, auto, "off"]
-              - type: climate-preset-modes
-                style: dropdown
-            grid_options: { columns: full }
-          - type: custom:mushroom-entity-card
-            entity: sensor.thermostat_indoor_temperature    # CHANGE ME
-            name: Inside
-            icon: mdi:home-thermometer
-            icon_color: orange
-            layout: vertical
-            grid_options: { columns: 4 }
-          - type: custom:mushroom-entity-card
-            entity: sensor.thermostat_outdoor_temperature   # CHANGE ME
-            name: Outside
-            icon: mdi:sun-thermometer
-            icon_color: blue
-            layout: vertical
-            grid_options: { columns: 4 }
-          - type: custom:mushroom-entity-card
-            entity: sensor.thermostat_indoor_humidity       # CHANGE ME
-            name: Humidity
-            icon: mdi:water-percent
-            icon_color: cyan
-            layout: vertical
-            grid_options: { columns: 4 }
-          - type: history-graph
-            title: Last 24 hours
-            hours_to_show: 24
-            entities:
-              - entity: sensor.thermostat_indoor_temperature   # CHANGE ME
-                name: Inside
-              - entity: sensor.thermostat_outdoor_temperature  # CHANGE ME
-                name: Outside
-            grid_options: { columns: full }
-
-      # ---- Air + Cleaning glance ----
-      - type: grid
-        visibility:
-          - condition: state
-            entity: input_boolean.shabbos_mode
-            state: "off"
-        cards:
-          - type: heading
-            heading: Comfort
-            icon: mdi:air-filter
-          - type: custom:mushroom-fan-card
-            entity: fan.dreo_purifier
-            visibility:
-              - condition: state
-                entity: fan.dreo_purifier
-                state: ["on", "off"]
-            name: Purifier
-            icon_animation: true
-            show_percentage_control: true
-            collapsible_controls: true
-            grid_options: { columns: full }
-          - type: custom:mushroom-vacuum-card
-            entity: vacuum.roborock_s7
-            name: Roborock
-            icon_animation: true
-            commands: [start_pause, return_home, locate]
-            grid_options: { columns: full }
-
-      - &nav # bottom tab bar, reused on every view
-        visibility:
-          - condition: state
-            entity: input_boolean.shabbos_mode
-            state: "off"
-        type: grid
-        cards:
-          - type: custom:bubble-card
-            card_type: horizontal-buttons-stack
-            hide_gradient: false
-            1_name: Home
-            1_icon: mdi:home-variant
-            1_link: /home-main/home
-            2_name: Cameras
-            2_icon: mdi:cctv
-            2_link: /home-main/cameras
-            3_name: Kitchen
-            3_icon: mdi:stove
-            3_link: /home-main/kitchen
-            4_name: Clean
-            4_icon: mdi:robot-vacuum
-            4_link: /home-main/cleaning
-            5_name: Music
-            5_icon: mdi:music-note
-            5_link: /home-main/music
+            entity: climate.thermostat
             grid_options: { columns: full }
 
   # ==========================================================
@@ -530,7 +318,6 @@ views:
               - condition: state
                 entity: camera.wyze_cam_4
                 state: ["idle", "streaming", "recording"]
-      - *nav
 
   # ==========================================================
   - title: Kitchen
@@ -616,7 +403,6 @@ views:
             icon_animation: true
             show_percentage_control: true
             grid_options: { columns: full }
-      - *nav
 
   # ==========================================================
   - title: Cleaning
@@ -653,7 +439,6 @@ views:
           - type: tile
             entity: input_datetime.vacuum_time
             grid_options: { columns: full }
-      - *nav
 
   # ==========================================================
   - title: Music
@@ -671,7 +456,6 @@ views:
           # Zing's own search results in a new tab; you press play there.
           - type: custom:zing-card
             grid_options: { columns: full }
-      - *nav
 
   # ==========================================================
   #  CONNECT DEVICES - one tap per brand opens its setup / login
@@ -799,7 +583,6 @@ views:
             icon: mdi:puzzle
             icon_color: grey
             tap_action: { action: navigate, navigation_path: /config/integrations/dashboard }
-      - *nav
 
   # ==========================================================
   #  LUACH - Hebrew calendar, zmanim, Shabbos & Yom Tov
@@ -934,7 +717,6 @@ views:
             entities:
               - calendar.jewish_calendar_yearly_events
             grid_options: { columns: full }
-      - *nav
 
   # ==========================================================
   #  CLOCK - full-screen clock + zmanim (idle screen). Tap to go back.
