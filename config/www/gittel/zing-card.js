@@ -33,6 +33,7 @@ button{font:inherit;cursor:pointer;border:none;border-radius:14px;color:#fff}
   font-size:17px;width:100%;text-align:start}
 .ai.on{display:block}
 a.ai{box-sizing:border-box}
+.ai:not(.on){display:none !important}
 .ai small{display:block;opacity:.7;font-size:13px;margin-bottom:2px}
 a.lnk{text-decoration:none;color:#fff;display:inline-block;border-radius:14px;cursor:pointer}
 .home{margin-top:14px;background:transparent;border:1px solid rgba(255,255,255,.15);padding:12px 16px;width:100%;font-size:15px}
