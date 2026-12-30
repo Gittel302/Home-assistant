@@ -28,23 +28,6 @@ script:
         target: { entity_id: input_text.zing_query }
         data: { value: "{{ query[:100] }}" }
 
-# ------------------------------------------------------------
-#  Zing catalog lookup (new releases + search), done by Home
-#  Assistant itself so the browser never talks to Zing directly.
-#  Only two fixed read-only queries can be sent; the card picks one
-#  by name and can only pass a search word (max 80 characters).
-#  No Zing login or token is used or stored.
-# ------------------------------------------------------------
-rest_command:
-  zing_graphql:
-    url: https://zingmusic.app/api/zing/graphql
-    method: POST
-    content_type: application/json
-    verify_ssl: true
-    timeout: 15
-    payload: "{{ {'query': query, 'variables': variables} | to_json }}"
-
-script:
   zing_api:
     alias: "Zing catalog"
     description: "Used by the Zing page: kind 'new' for new releases, kind 'search' with a term."
@@ -82,3 +65,19 @@ script:
           out: "{{ {'status': res.status, 'data': res.content} }}"
       - stop: done
         response_variable: out
+
+# ------------------------------------------------------------
+#  Zing catalog lookup (new releases + search), done by Home
+#  Assistant itself so the browser never talks to Zing directly.
+#  Only two fixed read-only queries can be sent; the card picks one
+#  by name and can only pass a search word (max 80 characters).
+#  No Zing login or token is used or stored.
+# ------------------------------------------------------------
+rest_command:
+  zing_graphql:
+    url: https://zingmusic.app/api/zing/graphql
+    method: POST
+    content_type: application/json
+    verify_ssl: true
+    timeout: 15
+    payload: "{{ {'query': query, 'variables': variables} | to_json }}"
