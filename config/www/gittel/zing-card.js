@@ -123,16 +123,8 @@ class ZingCard extends HTMLElement {
   _markChip(q) { this._active = q; for (const b of this._chips.children) b.classList.toggle("on", b.dataset.q === q); }
 
   _loading(text) { this._body.textContent = ""; const m = el("div", "msg"); m.appendChild(el("span", "spin")); m.appendChild(document.createTextNode(text)); this._body.appendChild(m); }
-  _error(q) {
-    // Zing's site currently refuses Home Assistant's lookups (Cloudflare 403). Offer the same thing on Zing itself.
-    this._body.textContent = "";
-    this._body.appendChild(el("div", "msg", "Zing isn't letting Home Assistant load music yet. Open it on Zing instead:"));
-    const a = el("a", "it", q ? "▶  Open “" + q + "” on Zing" : "▶  Open new releases on Zing");
-    a.href = q ? `${ZING}/search?q=${encodeURIComponent(q)}` : `${ZING}/home`;
-    a.target = "_blank"; a.rel = "noopener noreferrer";
-    a.style.cssText = "display:block;margin-top:4px;padding:14px 16px;border-radius:14px;background:rgba(228,79,142,.15);border:1px solid rgba(228,79,142,.5);font-size:16px";
-    this._body.appendChild(a);
-  }
+  _error() { this._body.textContent = ""; } // Zing not answering: show nothing
+
 
   async _loadNew() {
     this._loading("Loading new releases…");
