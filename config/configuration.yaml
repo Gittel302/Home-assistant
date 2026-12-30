@@ -21,22 +21,22 @@ frontend:
   themes: !include_dir_merge_named themes
   # card-mod, built from source in this repo (config/www/gittel). No HACS.
   extra_module_url:
-    - /local/gittel/card-mod.js?v=20261229j
+    - /local/gittel/card-mod.js?v=20261229k
 
 # Dashboards written as code (kept in /config/dashboards)
 lovelace:
   # Dashboard card packs come from this repo (config/www/gittel), not HACS.
   resource_mode: yaml
   resources:
-    - url: /local/gittel/mushroom.js?v=20261229j
+    - url: /local/gittel/mushroom.js?v=20261229k
       type: module
-    - url: /local/gittel/bubble-card/bubble-card.js?v=20261229j
+    - url: /local/gittel/bubble-card/bubble-card.js?v=20261229k
       type: module
-    - url: /local/gittel/shabbos-clock-card.js?v=20261229j
+    - url: /local/gittel/shabbos-clock-card.js?v=20261229k
       type: module
-    - url: /local/gittel/zing-card.js?v=20261229j
+    - url: /local/gittel/zing-card.js?v=20261229k
       type: module
-    - url: /local/gittel/precip-card.js?v=20261229j
+    - url: /local/gittel/precip-card.js?v=20261229k
       type: module
   dashboards:
     home-main:

@@ -4,7 +4,7 @@ set -e
 cd "$(dirname "$0")/config"
 mkdir -p /config/dashboards /config/www/gittel /config/packages /config/themes
 cp dashboards/*.yaml /config/dashboards/
-cp www/gittel/*.js /config/www/gittel/
+cp www/gittel/*.js www/gittel/*.json /config/www/gittel/
 cp packages/*.yaml /config/packages/
 cp themes/*.yaml /config/themes/
 cp configuration.yaml /config/

@@ -128,8 +128,16 @@ class ZingCard extends HTMLElement {
 
   async _loadNew() {
     this._loading("Loading new releases…");
-    try { this._new = (await this._api("new")).albums || []; } catch { this._new = null; }
+    try { this._new = (await this._api("new")).albums || []; } catch { this._new = await this._savedNew(); }
     if (!this._active && !this._in.value.trim()) this._showNew();
+  }
+  // Saved copy of Zing's new releases (zing-new.json), shown while Zing doesn't answer Home Assistant.
+  async _savedNew() {
+    try {
+      const j = await fetch("/local/gittel/zing-new.json?v=" + Date.now()).then((r) => r.json());
+      const base = "https://" + IMG_HOST + "/dfcfxt29b/image/upload/c_fill,w_300,h_300,f_auto,q_auto/";
+      return (j.albums || []).map(([id, name, artist, img]) => ({ id, enName: name, artists: [{ enName: artist }], images: { cdnMedium: base + img } }));
+    } catch { return null; }
   }
   _showNew() {
     this._markChip(""); this._seq = (this._seq || 0) + 1;
