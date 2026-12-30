@@ -27,4 +27,56 @@ script:
         target: { entity_id: input_text.zing_query }
         data: { value: "{{ query[:100] }}" }
 
+  zing_api:
+    alias: "Zing catalog"
+    description: "Used by the Zing page: kind 'new' for new releases, kind 'search' with a term."
+    mode: parallel
+    max: 6
+    icon: mdi:music-box-multiple
+    fields:
+      kind: { required: true, example: new }
+      term: { required: false, example: lchaim }
+    sequence:
+      - if:
+          - condition: template
+            value_template: "{{ kind == 'search' and (term | default('') | trim | length) > 0 }}"
+        then:
+          - action: rest_command.zing_graphql
+            data:
+              query: "query WebSearch($input: SearchInput!) { search(input: $input) { total hits { id index source } } }"
+              variables:
+                input:
+                  term: "{{ (term | trim)[:80] }}"
+                  tab: ALL
+            response_variable: res
+        else:
+          - action: rest_command.zing_graphql
+            data:
+              query: "query A($take:Int,$orderBy:[AlbumOrderByWithRelationInput!],$where:AlbumWhereInput){albums(take:$take,orderBy:$orderBy,where:$where){id enName heName releasedAt artists{enName heName} images{cdnMedium}}}"
+              variables:
+                take: 30
+                orderBy: [{ releasedAt: desc }]
+                where:
+                  albumType: { equals: ALBUM }
+                  releasedAt: { lte: "{{ utcnow().isoformat() }}" }
+            response_variable: res
+      - variables:
+          out: "{{ {'status': res.status, 'data': res.content} }}"
+      - stop: done
+        response_variable: out
 
+# ------------------------------------------------------------
+#  Zing catalog lookup (new releases + search), done by Home
+#  Assistant itself so the browser never talks to Zing directly.
+#  Only two fixed read-only queries can be sent; the card picks one
+#  by name and can only pass a search word (max 80 characters).
+#  No Zing login or token is used or stored.
+# ------------------------------------------------------------
+rest_command:
+  zing_graphql:
+    url: https://zingmusic.app/api/zing/graphql
+    method: POST
+    content_type: application/json
+    verify_ssl: true
+    timeout: 15
+    payload: "{{ {'query': query, 'variables': variables} | to_json }}"
