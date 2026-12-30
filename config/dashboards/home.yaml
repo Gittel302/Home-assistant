@@ -279,7 +279,7 @@ views:
             type: picture-entity
             entity: camera.back_yard
             name: Back Yard
-            camera_view: auto       # light snapshot; tap for live video
+            camera_view: live       # streams only while this page is open
             show_state: false
             grid_options: { columns: full }
             tap_action: { action: more-info }
