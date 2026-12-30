@@ -265,53 +265,41 @@ views:
         column_span: 2
         visibility:
           - condition: state
-            entity: camera.wyze_cam_1
+            entity: camera.back_yard
             state: ["unavailable"]
         cards:
           - type: markdown
             content: >-
-              **Cameras connect next.** Your 4 Wyze cameras are streaming in the Wyze Bridge;
-              they show up here once they're added as camera streams.
+              **Cameras are offline.** Check that the Wyze Bridge app is running.
       - type: grid
         cards:
           - type: heading
-            heading: Front
+            heading: Back Yard
           - &cam
             type: picture-entity
-            entity: camera.wyze_cam_1
-            visibility:
-              - condition: state
-                entity: camera.wyze_cam_1
-                state: ["idle", "streaming", "recording"]
-            camera_view: live
+            entity: camera.back_yard
+            name: Back Yard
+            camera_view: auto       # light snapshot; tap for live video
             show_state: false
             grid_options: { columns: full }
+            tap_action: { action: more-info }
             card_mod:
               style: |
                 ha-card { overflow: hidden; border-radius: 22px; }
                 .footer { background: linear-gradient(transparent, rgba(0,0,0,.65)) !important; }
           - <<: *cam
-            entity: camera.wyze_cam_2
-            visibility:
-              - condition: state
-                entity: camera.wyze_cam_2
-                state: ["idle", "streaming", "recording"]
+            entity: camera.back_yard_2
+            name: Back Yard 2
       - type: grid
         cards:
           - type: heading
-            heading: Back
+            heading: Storage & Cook St
           - <<: *cam
-            entity: camera.wyze_cam_3
-            visibility:
-              - condition: state
-                entity: camera.wyze_cam_3
-                state: ["idle", "streaming", "recording"]
+            entity: camera.storage_back
+            name: Storage Back
           - <<: *cam
-            entity: camera.wyze_cam_4
-            visibility:
-              - condition: state
-                entity: camera.wyze_cam_4
-                state: ["idle", "streaming", "recording"]
+            entity: camera.baby_room_cook_st
+            name: Baby Room (Cook St)
 
   # ==========================================================
   - title: Kitchen
