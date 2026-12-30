@@ -22,7 +22,6 @@ script:
         description: "What to search for, e.g. 'lchaim', 'kids', 'parshas shemos'"
         required: true
         example: lchaim
-        selector: { text: {} }
     sequence:
       - action: input_text.set_value
         target: { entity_id: input_text.zing_query }
@@ -35,8 +34,8 @@ script:
     max: 6
     icon: mdi:music-box-multiple
     fields:
-      kind: { required: true, example: new, selector: { select: { options: [new, search] } } }
-      term: { required: false, example: lchaim, selector: { text: {} } }
+      kind: { required: true, example: new }
+      term: { required: false, example: lchaim }
     sequence:
       - if:
           - condition: template
